@@ -1,0 +1,174 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Career Compass design tokens.
+ * Source of truth: design/landing.html and CLAUDE.md "Design system".
+ * Components use these token classes only (bg-purple, text-ink, shadow-float, ...); no raw hex.
+ *
+ * Accessibility (specs/landing-page-spec.md §7, D11): brand colours keep their exact brief values.
+ * Where white or small text sits on a colour that fails WCAG AA, a darker shade of the same hue is
+ * used instead (orange-text, bg-gradient-primary, bg-gradient-cta, bg-feature-*). The original
+ * design values are noted next to each one.
+ */
+@theme {
+  /* Only brand purples/oranges: drop Tailwind's default purple-50…950 and orange-50…950 scales. */
+  --color-purple-*: initial;
+  --color-orange-*: initial;
+
+  --color-purple: #8b70ee; /* Primary Purple: links, dots, progress, focus ring */
+  --color-purple-dark: #6f55d9; /* Dark Purple: hover, text on white */
+  --color-purple-light: #eee9ff; /* Light Lavender: chips, step numbers, selected states */
+  --color-purple-soft: #f3efff; /* ghost buttons, eyebrow badges */
+  --color-purple-strong: #7057cf; /* eyebrow text on purple-soft */
+  --color-purple-deep: #5c4ab0; /* text on purple-light / purple-soft (ghost button, step numbers) */
+  --color-ink: #17152b; /* Main Text */
+  --color-ink-soft: #4f4c60; /* nav links */
+  --color-page: #faf9ff; /* app background */
+  --color-surface: #ffffff; /* cards */
+  --color-line: #eeeaf7; /* borders, dividers */
+  --color-orange: #e58a48; /* Accent Orange (non-text uses) */
+  --color-orange-text: #d77d3a; /* accent words in headlines; #e58a48 is 2.6:1 on white, this is 3.05:1 */
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Breakpoints from design/landing.html (mobile-first): ≤390 small phone, ≤680 mobile, ≤900 tablet. */
+  --breakpoint-xs: 24.4375rem; /* 391px */
+  --breakpoint-tablet: 42.5625rem; /* 681px — also used in PublicNavbar.tsx */
+  --breakpoint-desktop: 56.3125rem; /* 901px */
+
+  /* Purple-tinted shadows only. */
+  --shadow-float: 0 18px 45px rgb(76 57 145 / 0.12);
+  --shadow-card: 0 8px 24px rgb(76 57 145 / 0.06);
+  --shadow-shell: 0 16px 60px rgb(36 24 84 / 0.06);
+  --shadow-btn: 0 9px 20px rgb(126 95 226 / 0.25);
+  --shadow-btn-hover: 0 12px 25px rgb(126 95 226 / 0.34);
+  --shadow-brand: 0 7px 15px rgb(122 91 224 / 0.25);
+}
+
+/* Gradients (CLAUDE.md "Gradients" / "Feature color coding"). */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(145deg, #a994ff, #7458df); /* logo mark */
+}
+@utility bg-gradient-primary {
+  background-image: linear-gradient(120deg, #7b60e0, #6347d1); /* design: #a28bff → #795de4 (2.7:1) */
+}
+@utility bg-gradient-cta {
+  background-image: linear-gradient(110deg, #7d62db, #6e55d5); /* design: #8c72ed → #6e55d5 */
+}
+@utility bg-feature-pink {
+  background-image: linear-gradient(145deg, #c2427f, #b0306f); /* design: #f08db8 → #e65e9c */
+}
+@utility bg-feature-purple {
+  background-image: linear-gradient(145deg, #7c5fdc, #6a4dd4); /* design: #a58af4 → #8063e5 */
+}
+@utility bg-feature-blue {
+  background-image: linear-gradient(145deg, #057f97, #007389); /* design: #72d9e9 → #43b9d2 */
+}
+@utility bg-feature-orange {
+  background-image: linear-gradient(145deg, #b85808, #a44c00); /* design: #ffc47b → #f29a45 */
+}
+
+/*
+ * shadcn/ui semantic tokens, mapped to the brand so future shadcn components match the landing page.
+ * Note: in shadcn, `muted` is a light *surface* colour. CLAUDE.md's "muted" secondary-text colour is
+ * `text-muted-foreground` in code.
+ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #faf9ff;
+  --foreground: #17152b;
+  --card: #ffffff;
+  --card-foreground: #17152b;
+  --popover: #ffffff;
+  --popover-foreground: #17152b;
+  --primary: #8b70ee;
+  --primary-foreground: #ffffff;
+  --secondary: #f3efff;
+  --secondary-foreground: #5c4ab0;
+  --muted: #f3efff;
+  --muted-foreground: #716f84; /* brief: #77758a (4.47:1 on white); this is 4.87:1 */
+  --accent: #eee9ff;
+  --accent-foreground: #5c4ab0;
+  --destructive: #e5484d;
+  --border: #eeeaf7;
+  --input: #eeeaf7;
+  --ring: #8b70ee;
+  --chart-1: #f19ac2;
+  --chart-2: #9b7beb;
+  --chart-3: #b9dfe8;
+  --chart-4: #f5b45e;
+  --chart-5: #8b70ee;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #17152b;
+  --sidebar-primary: #8b70ee;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eee9ff;
+  --sidebar-accent-foreground: #5c4ab0;
+  --sidebar-border: #eeeaf7;
+  --sidebar-ring: #8b70ee;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    line-height: 1.6;
+  }
+}
