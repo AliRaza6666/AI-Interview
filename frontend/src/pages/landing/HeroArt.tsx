@@ -7,10 +7,11 @@ import { hero } from './content'
  * Hero illustration (spec D3). The image already contains the orbit, the "Career Ready" and
  * "Your Progress" cards, so no separate floating cards are drawn.
  * Source: design/assets/hero-illustration.png (1448×1086), resized to WebP 480/768/1024.
+ * Rises in with the hero text, then floats gently up and down (motion-safe only).
  */
 export function HeroArt() {
   return (
-    <div className="flex items-center justify-center">
+    <div className="flex enter-2 items-center justify-center">
       <img
         src={hero1024}
         srcSet={`${hero480} 480w, ${hero768} 768w, ${hero1024} 1024w`}
@@ -21,7 +22,7 @@ export function HeroArt() {
         fetchPriority="high"
         decoding="async"
         draggable={false}
-        className="h-auto w-full max-w-[560px] select-none"
+        className="h-auto w-full max-w-[560px] select-none motion-safe:animate-float"
       />
     </div>
   )

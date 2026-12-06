@@ -3,6 +3,7 @@ import { Link, matchPath, useLocation } from 'react-router'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
+import { useScrolled } from '@/hooks/useScrolled'
 import { PRIMARY_CTA_HREF, PUBLIC_NAV_LINKS, sectionHref } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
@@ -15,6 +16,8 @@ const DESKTOP_MEDIA_QUERY = '(min-width: 901px)'
  * (the full row does not fit between 681px and 900px).
  * A link to a page route (e.g. /about) is marked aria-current="page" and shown in purple-dark
  * while that page is open; section links (/#features) are never marked active.
+ * The bar sticks to the top of the screen. Over the page top it is almost clear glass; once the page
+ * scrolls it turns frosted white so the links stay readable over the content below.
  */
 export function PublicNavbar() {
   const { pathname } = useLocation()
@@ -22,6 +25,7 @@ export function PublicNavbar() {
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const navId = useId()
+  const scrolled = useScrolled()
 
   useEffect(() => {
     if (!menuOpen) return
@@ -58,10 +62,11 @@ export function PublicNavbar() {
   return (
     <header
       ref={headerRef}
-      // Glass: 12% white + 16px backdrop blur. The 1px edge is an inset ring rather than a border so the
-      // bar's size and spacing don't change. z-10 keeps the mobile dropdown above the page now that the
-      // backdrop blur gives the header its own stacking layer.
-      className="relative z-10 flex min-h-[70px] items-center justify-between gap-3 bg-surface/12 px-[6%] shadow-[0_8px_32px_rgb(76_57_145/0.08)] inset-ring inset-ring-surface/20 backdrop-blur-[16px] tablet:min-h-[82px] tablet:gap-6 tablet:px-[6.5%]"
+      data-scrolled={scrolled}
+      // Glass: 12% white + 16px backdrop blur (80% white once scrolled). The 1px edge is an inset ring
+      // rather than a border so the bar's size and spacing don't change. z-30 keeps the bar and its
+      // mobile dropdown above the page content scrolling underneath.
+      className="sticky top-0 z-30 flex min-h-[70px] items-center justify-between gap-3 bg-surface/12 px-[6%] shadow-[0_8px_32px_rgb(76_57_145/0.08)] inset-ring inset-ring-surface/20 backdrop-blur-[16px] transition-[background-color,box-shadow] duration-300 data-[scrolled=true]:bg-surface/80 data-[scrolled=true]:shadow-[0_10px_34px_rgb(76_57_145/0.12)] tablet:min-h-[82px] tablet:gap-6 tablet:px-[6.5%]"
     >
       <Link
         to={sectionHref('home')}
@@ -77,7 +82,7 @@ export function PublicNavbar() {
         className={cn(
           // Mobile and tablet: dropdown panel under the bar.
           'absolute inset-x-[6%] top-[calc(100%_-_4px)] z-10 rounded-[15px] border border-line bg-surface p-3 shadow-float tablet:inset-x-[6.5%]',
-          menuOpen ? 'block' : 'hidden',
+          menuOpen ? 'block origin-top motion-safe:animate-dropdown' : 'hidden',
           // Desktop: inline row.
           'desktop:static desktop:block desktop:border-0 desktop:bg-transparent desktop:p-0 desktop:shadow-none',
         )}
@@ -90,7 +95,12 @@ export function PublicNavbar() {
                 onClick={closeMenu}
                 // Section links contain "#", so they never match a pathname and are never marked active.
                 aria-current={matchPath(link.to, pathname) ? 'page' : undefined}
-                className="flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold whitespace-nowrap text-ink-soft transition-colors outline-none hover:bg-purple-soft hover:text-purple-dark focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-purple-soft aria-[current=page]:text-purple-dark desktop:min-h-0 desktop:px-0 desktop:py-1 desktop:text-[13px] desktop:hover:bg-transparent desktop:aria-[current=page]:bg-transparent"
+                className={cn(
+                  'relative flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold whitespace-nowrap text-ink-soft transition-colors outline-none hover:bg-purple-soft hover:text-purple-dark focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-purple-soft aria-[current=page]:text-purple-dark desktop:min-h-0 desktop:px-0 desktop:py-1 desktop:text-[13px] desktop:hover:bg-transparent desktop:aria-[current=page]:bg-transparent',
+                  // Desktop: a short purple bar under the link grows in from the centre on hover and
+                  // stays under the current page.
+                  'desktop:after:absolute desktop:after:inset-x-0 desktop:after:-bottom-1 desktop:after:h-0.5 desktop:after:scale-x-0 desktop:after:rounded-full desktop:after:bg-purple desktop:after:transition-transform desktop:after:duration-300 desktop:after:ease-smooth desktop:hover:after:scale-x-100 desktop:aria-[current=page]:after:scale-x-100 motion-reduce:after:transition-none',
+                )}
               >
                 {link.label}
               </Link>
@@ -118,7 +128,12 @@ export function PublicNavbar() {
           onClick={() => setMenuOpen((open) => !open)}
           className="grid size-11 place-items-center rounded-xl text-ink transition-colors outline-none hover:bg-purple-soft focus-visible:ring-3 focus-visible:ring-ring/50 desktop:hidden"
         >
-          {menuOpen ? <X aria-hidden="true" className="size-6" /> : <Menu aria-hidden="true" className="size-6" />}
+          {/* key: each icon mounts fresh, so it turns in when the menu opens or closes. */}
+          {menuOpen ? (
+            <X key="close" aria-hidden="true" className="size-6 motion-safe:animate-icon-in" />
+          ) : (
+            <Menu key="open" aria-hidden="true" className="size-6 motion-safe:animate-icon-in" />
+          )}
         </button>
       </div>
     </header>

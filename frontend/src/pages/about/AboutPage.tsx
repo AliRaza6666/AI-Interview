@@ -1,10 +1,9 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
-import { Link } from 'react-router'
-import { ArrowUpRight } from 'lucide-react'
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { CtaBanner } from '@/components/CtaBanner'
 import { Eyebrow } from '@/components/Eyebrow'
-import { Button } from '@/components/ui/button'
+import { Reveal } from '@/components/Reveal'
+import { SectionHeading } from '@/components/SectionHeading'
 import { usePageTitle } from '@/hooks/usePageTitle'
-import { PRIMARY_CTA_HREF } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import {
   aboutCta,
@@ -35,7 +34,12 @@ export function AboutPage() {
       <MissionSection />
       <TeamSection />
       <FaqSection />
-      <CtaSection />
+      <CtaBanner
+        titleId="about-cta-title"
+        title={aboutCta.title}
+        description={aboutCta.description}
+        buttonLabel={aboutCta.button}
+      />
     </>
   )
 }
@@ -46,24 +50,25 @@ function HeroSection() {
       aria-labelledby="about-title"
       className="px-[7%] pt-[42px] pb-10 text-center tablet:px-[6.5%] tablet:pt-[54px] tablet:pb-[52px]"
     >
-      <Eyebrow className="mb-5">{aboutHero.eyebrow}</Eyebrow>
+      <Eyebrow className="mb-5 enter-0">{aboutHero.eyebrow}</Eyebrow>
 
       <h1
         id="about-title"
-        className="mx-auto max-w-[760px] text-[clamp(38px,11vw,51px)] leading-[1.08] font-[850] tracking-[-2px] tablet:text-[clamp(39px,5vw,59px)] tablet:tracking-[-2.8px]"
+        className="mx-auto max-w-[760px] enter-1 text-[clamp(38px,11vw,51px)] leading-[1.08] font-[850] tracking-[-2px] tablet:text-[clamp(39px,5vw,59px)] tablet:tracking-[-2.8px]"
       >
         {aboutHero.titleStart}{' '}
         {/* Own line at every width, like the landing hero ("… and / Shape Your Future."). */}
         <span className="block text-orange-text">{aboutHero.titleAccent}</span>
       </h1>
 
-      <p className="mx-auto mt-[17px] max-w-[560px] text-sm leading-[1.85] text-muted-foreground tablet:mt-5">
+      <p className="mx-auto mt-[17px] max-w-[560px] enter-2 text-sm leading-[1.85] text-muted-foreground tablet:mt-5">
         {aboutHero.description}
       </p>
 
       <ul className="mt-[27px] flex justify-center gap-6 tablet:mt-[35px] tablet:gap-7 desktop:gap-[42px]">
-        {aboutStats.map((stat) => (
-          <li key={stat.label}>
+        {aboutStats.map((stat, index) => (
+          // One after another: enter-3, enter-4, enter-5.
+          <li key={stat.label} className={['enter-3', 'enter-4', 'enter-5'][index]}>
             <strong className="block text-[25px] leading-[1.1] font-extrabold tracking-[-0.8px] tabular-nums">
               {stat.value}
             </strong>
@@ -79,24 +84,31 @@ function MissionSection() {
   return (
     <section
       aria-labelledby="mission-title"
-      className="bg-page px-[7%] py-12 tablet:px-[6.5%] tablet:py-[54px]"
+      className="bg-page px-[7%] py-16 tablet:px-[6.5%] tablet:py-20"
     >
       <h2 id="mission-title" className="sr-only">
         {missionHeading}
       </h2>
 
-      <ul className="grid grid-cols-1 gap-[18px] tablet:grid-cols-3">
-        {missionPoints.map(({ title, description, icon: Icon }) => (
-          <li key={title} className="rounded-[17px] border border-line bg-surface p-[22px]">
+      <ul className="grid grid-cols-1 gap-4 tablet:grid-cols-3 tablet:gap-5">
+        {missionPoints.map(({ title, description, icon: Icon }, index) => (
+          <Reveal
+            as="li"
+            key={title}
+            stagger={index}
+            className="group hover-lift rounded-[22px] border border-line bg-surface p-6 shadow-card tablet:p-8"
+          >
             <span
               aria-hidden="true"
-              className="mb-[13px] grid size-[34px] place-items-center rounded-[11px] bg-purple-light text-purple-strong"
+              className="icon-pop mb-5 grid size-12 place-items-center rounded-[14px] bg-purple-light text-purple-strong"
             >
-              <Icon className="size-[18px]" />
+              <Icon className="size-6" />
             </span>
-            <h3 className="mb-1.5 text-[15px] font-bold">{title}</h3>
-            <p className="text-[13px] text-muted-foreground">{description}</p>
-          </li>
+            <h3 className="mb-2 text-lg leading-snug font-extrabold tracking-[-0.3px] text-ink tablet:text-xl">
+              {title}
+            </h3>
+            <p className="text-[15px] leading-[1.7] text-muted-foreground">{description}</p>
+          </Reveal>
         ))}
       </ul>
     </section>
@@ -109,16 +121,21 @@ function TeamSection() {
       id="team"
       tabIndex={-1}
       aria-labelledby="team-title"
-      className="px-[7%] py-12 outline-none tablet:px-[6.5%] tablet:py-[62px]"
+      className="px-[7%] py-16 outline-none tablet:px-[6.5%] tablet:py-20 desktop:py-24"
     >
-      <SectionHeading titleId="team-title" {...teamHeading} />
+      <SectionHeading id="team-title" {...teamHeading} />
 
-      <ul className="grid grid-cols-1 gap-[18px] min-[560px]:grid-cols-2 desktop:grid-cols-4">
-        {founders.map((founder) => (
+      <ul className="grid grid-cols-1 gap-5 min-[560px]:grid-cols-2 desktop:grid-cols-4">
+        {founders.map((founder, index) => (
           // One column (< 560px): cap the card width so the square photo doesn't fill the screen.
-          <li key={founder.id} className="mx-auto w-full max-w-[360px] min-[560px]:max-w-none">
+          <Reveal
+            as="li"
+            key={founder.id}
+            stagger={index}
+            className="mx-auto w-full max-w-[360px] min-[560px]:max-w-none"
+          >
             <FounderCard founder={founder} />
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>
@@ -135,10 +152,37 @@ function slug(category: FaqCategory): string {
  * and the tab is selected as soon as it gets focus. All four panels stay mounted (inactive ones
  * `hidden`), so every tab's aria-controls points at a real element and each tab keeps its own
  * open question.
+ * Motion: a white pill slides under the active tab, and the new panel fades up when it appears.
  */
 function FaqSection() {
   const [activeCategory, setActiveCategory] = useState<FaqCategory>(faqCategories[0])
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+  const activeIndex = faqCategories.indexOf(activeCategory)
+
+  // Moves the sliding pill under the active tab, and again whenever that tab changes size (font load,
+  // zoom). Written straight to the element's style: no re-render needed. The pill only animates after
+  // its first placement, so it does not slide in from the left when the page opens.
+  useLayoutEffect(() => {
+    const tab = tabRefs.current[activeIndex]
+    const indicator = indicatorRef.current
+    if (!tab || !indicator) return
+
+    const place = () => {
+      indicator.style.width = `${tab.offsetWidth}px`
+      indicator.style.translate = `${tab.offsetLeft}px 0`
+    }
+    place()
+    const frame = requestAnimationFrame(() => {
+      indicator.dataset.ready = 'true'
+    })
+    const observer = new ResizeObserver(place)
+    observer.observe(tab)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [activeIndex])
 
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const last = faqCategories.length - 1
@@ -169,21 +213,27 @@ function FaqSection() {
       id="faq"
       tabIndex={-1}
       aria-labelledby="faq-title"
-      className="bg-page px-[7%] py-12 outline-none tablet:px-[6.5%] tablet:py-[62px]"
+      className="bg-page px-[7%] py-16 outline-none tablet:px-[6.5%] tablet:py-20 desktop:py-24"
     >
-      <SectionHeading titleId="faq-title" {...faqHeading} />
+      <SectionHeading id="faq-title" {...faqHeading} />
 
       {/*
         Scrolls sideways on narrow phones. There, both edges fade out so the bar visibly continues;
         the 20px side padding keeps the first and last tab clear of the fade at either scroll end.
         pt/pb leave room for the active tab's shadow. The bar fits from 681px up, so no fade there.
       */}
-      <div className="mb-4 overflow-x-auto px-5 pt-1 pb-3 [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%_-_20px),transparent)] [scrollbar-width:none] tablet:mb-5 tablet:px-0 tablet:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+      <Reveal className="mb-5 overflow-x-auto px-5 pt-1 pb-3 [mask-image:linear-gradient(to_right,transparent,black_20px,black_calc(100%_-_20px),transparent)] [scrollbar-width:none] tablet:mb-7 tablet:px-0 tablet:[mask-image:none] [&::-webkit-scrollbar]:hidden">
         <div
           role="tablist"
           aria-label="FAQ categories"
-          className="mx-auto flex w-max gap-1 rounded-full bg-purple-soft p-1"
+          className="relative mx-auto flex w-max gap-1 rounded-full bg-purple-soft p-1"
         >
+          {/* Sliding active pill, positioned by the layout effect above. */}
+          <span
+            ref={indicatorRef}
+            aria-hidden="true"
+            className="absolute inset-y-1 left-0 rounded-full bg-surface shadow-tab data-[ready=true]:transition-[translate,width] data-[ready=true]:duration-500 data-[ready=true]:ease-smooth motion-reduce:transition-none!"
+          />
           {faqCategories.map((category, index) => {
             const isActive = category === activeCategory
             return (
@@ -201,9 +251,10 @@ function FaqSection() {
                 onClick={() => setActiveCategory(category)}
                 onKeyDown={(event) => onTabKeyDown(event, index)}
                 className={cn(
-                  // Same weight in both states so the tabs don't shift when switching.
-                  'rounded-full px-4 py-2 text-[13px] font-bold whitespace-nowrap transition-[color,background-color,box-shadow] duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none tablet:px-5',
-                  isActive ? 'bg-surface text-purple-dark shadow-tab' : 'text-ink-soft hover:text-purple-dark',
+                  // Same weight in both states so the tabs don't shift when switching. The white
+                  // background is the sliding pill behind the tabs, not the tab itself.
+                  'relative rounded-full px-4 py-2.5 text-sm font-bold whitespace-nowrap transition-colors duration-300 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none tablet:px-6',
+                  isActive ? 'text-purple-dark' : 'text-ink-soft hover:text-purple-dark',
                 )}
               >
                 {category}
@@ -211,7 +262,7 @@ function FaqSection() {
             )
           })}
         </div>
-      </div>
+      </Reveal>
 
       {faqCategories.map((category) => (
         <div
@@ -220,52 +271,12 @@ function FaqSection() {
           id={`faq-panel-${slug(category)}`}
           aria-labelledby={`faq-tab-${slug(category)}`}
           hidden={category !== activeCategory}
+          // Plays each time the panel is shown (an animation restarts when `hidden` is removed).
+          className="motion-safe:animate-fade-up"
         >
           <FaqAccordion faqs={faqs.filter((faq) => faq.category === category)} />
         </div>
       ))}
     </section>
-  )
-}
-
-/** Same banner as the landing CTA: side by side from 681px, stacked and centred on mobile. */
-function CtaSection() {
-  return (
-    <section
-      aria-labelledby="about-cta-title"
-      className="mx-[7%] my-[35px] rounded-[22px] bg-gradient-cta px-[22px] py-[27px] text-center text-white tablet:mx-[6.5%] tablet:my-[55px] tablet:flex tablet:items-center tablet:justify-between tablet:gap-5 tablet:p-[35px] tablet:text-left"
-    >
-      <div>
-        <h2 id="about-cta-title" className="mb-[7px] text-2xl leading-tight font-extrabold tracking-[-0.5px]">
-          {aboutCta.title}
-        </h2>
-        <p className="text-[13px]">{aboutCta.description}</p>
-      </div>
-      <Button asChild variant="white" className="mt-[18px] tablet:mt-0">
-        <Link to={PRIMARY_CTA_HREF}>
-          {aboutCta.button} <ArrowUpRight aria-hidden="true" />
-        </Link>
-      </Button>
-    </section>
-  )
-}
-
-interface SectionHeadingProps {
-  titleId: string
-  eyebrow: string
-  title: string
-  description: string
-}
-
-/** Centred eyebrow + h2 + muted subtitle, as in the landing "How it works" section. */
-function SectionHeading({ titleId, eyebrow, title, description }: SectionHeadingProps) {
-  return (
-    <div className="mx-auto mb-[30px] max-w-[560px] text-center">
-      <Eyebrow className="mb-4">{eyebrow}</Eyebrow>
-      <h2 id={titleId} className="mb-[9px] text-[28px] leading-tight font-extrabold tracking-[-0.8px]">
-        {title}
-      </h2>
-      <p className="text-[13px] text-muted-foreground">{description}</p>
-    </div>
   )
 }

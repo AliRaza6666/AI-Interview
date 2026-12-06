@@ -38,6 +38,7 @@ export interface Feature {
 }
 
 export const featuresHeading = {
+  eyebrow: 'Features',
   title: 'Everything You Need to Move Your Career Forward',
   description:
     'Build confidence, identify your strengths, and prepare for real opportunities with practical AI-powered tools.',
@@ -76,8 +77,11 @@ export interface Step {
 }
 
 export const howItWorks = {
+  eyebrow: 'How it works',
   title: 'Your Career Journey, Made Clear',
   description: 'A simple process to help you understand where you are and what to do next.',
+  /** Link under the three steps, to the full /how-it-works page. */
+  link: 'See the full journey',
 } as const
 
 export const steps: readonly Step[] = [

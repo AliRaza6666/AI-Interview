@@ -5,7 +5,8 @@ import { Slot } from "radix-ui"
 
 /*
  * shadcn/ui Button restyled to the Career Compass design (CLAUDE.md "Shapes": pill buttons,
- * weight 700, 13px, slight lift on hover). Variant names follow shadcn so generated components
+ * weight 700, 13px, slight lift on hover, small press-in when clicked; a trailing arrow icon nudges
+ * in its direction on hover). Variant names follow shadcn so generated components
  * keep working. CLAUDE.md names map to:
  *   Primary  -> variant="default"   (purple gradient)
  *   Ghost    -> variant="secondary" (#f3efff background, #5c4ab0 text)
@@ -13,7 +14,7 @@ import { Slot } from "radix-ui"
  * Render links with <Button asChild><Link to="…">…</Link></Button>.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding font-bold whitespace-nowrap transition-[translate,box-shadow,background-color,color] duration-200 outline-none select-none hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding font-bold whitespace-nowrap transition-[translate,scale,box-shadow,background-color,color] duration-200 ease-smooth outline-none select-none hover:-translate-y-0.5 focus-visible:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0 motion-reduce:active:scale-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:transition-[translate] [&_svg]:duration-300 [&_svg]:ease-smooth [&_svg:not([class*='size-'])]:size-4 motion-safe:hover:[&_.lucide-arrow-right]:translate-x-[3px] motion-safe:hover:[&_.lucide-arrow-up-right]:translate-x-0.5 motion-safe:hover:[&_.lucide-arrow-up-right]:-translate-y-0.5",
   {
     variants: {
       variant: {

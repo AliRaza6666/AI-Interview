@@ -24,8 +24,10 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
           <li
             key={faq.question}
             className={cn(
-              'rounded-[15px] border transition-colors duration-200 motion-reduce:transition-none',
-              isOpen ? 'border-purple-line bg-purple-light/50' : 'border-line bg-surface',
+              'rounded-[18px] border transition-[background-color,border-color,box-shadow] duration-300 ease-smooth motion-reduce:transition-none',
+              isOpen
+                ? 'border-purple-line bg-purple-light/50'
+                : 'border-line bg-surface hover:border-purple-line hover:shadow-card',
             )}
           >
             <h3>
@@ -35,12 +37,12 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="flex w-full items-center gap-3 rounded-[14px] px-5 py-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex w-full items-center gap-3 rounded-[17px] px-5 py-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 tablet:px-6 tablet:py-5"
               >
-                <CircleHelp aria-hidden="true" className="hidden size-[18px] shrink-0 text-purple tablet:block" />
+                <CircleHelp aria-hidden="true" className="hidden size-5 shrink-0 text-purple tablet:block" />
                 <span
                   className={cn(
-                    'flex-1 text-[13.5px] leading-snug font-bold transition-colors duration-200 motion-reduce:transition-none',
+                    'flex-1 text-[15px] leading-snug font-bold transition-colors duration-200 motion-reduce:transition-none tablet:text-base',
                     isOpen ? 'text-purple-dark' : 'text-ink',
                   )}
                 >
@@ -49,7 +51,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
-                    'size-[18px] shrink-0 transition-transform duration-300 motion-reduce:transition-none',
+                    'size-5 shrink-0 transition-[rotate,color] duration-300 ease-smooth motion-reduce:transition-none',
                     isOpen ? 'rotate-180 text-purple-dark' : 'text-muted-foreground',
                   )}
                 />
@@ -62,13 +64,14 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
               aria-labelledby={buttonId}
               inert={!isOpen}
               className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
+                'grid transition-[grid-template-rows,opacity] duration-400 ease-smooth motion-reduce:transition-none',
                 isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
               )}
             >
               <div className="overflow-hidden">
                 {/* ink-soft rather than muted: muted is just under 4.5:1 on the tinted open row. */}
-                <p className="px-5 pb-4 text-[13px] leading-[1.75] text-ink-soft tablet:pl-[50px]">{faq.answer}</p>
+                {/* tablet:pl-14 lines the answer up with the question text (24px padding + 20px icon + 12px gap). */}
+                <p className="px-5 pb-5 text-[15px] leading-[1.75] text-ink-soft tablet:pr-6 tablet:pl-14">{faq.answer}</p>
               </div>
             </div>
           </li>

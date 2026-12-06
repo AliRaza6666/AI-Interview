@@ -1,3 +1,5 @@
+import { Reveal } from '@/components/Reveal'
+import { SectionHeading } from '@/components/SectionHeading'
 import { cn } from '@/lib/utils'
 import { features, featuresHeading, type Feature, type FeatureTone } from './content'
 
@@ -8,32 +10,31 @@ const toneClasses: Record<FeatureTone, string> = {
   orange: 'bg-feature-orange',
 }
 
-/** Spec §4.3: 4 columns on desktop, 2 on tablet/mobile, 1 on small phones. */
+/**
+ * Spec §4.3: 4 columns on desktop, 2 on tablet/mobile, 1 on small phones.
+ * Cards rise in one after another as the grid scrolls into view.
+ */
 export function FeaturesSection() {
   return (
     <section
       id="features"
       tabIndex={-1}
       aria-labelledby="features-title"
-      className="px-[7%] pt-5 pb-12 outline-none tablet:px-[6.5%] tablet:pt-2 tablet:pb-[66px]"
+      className="px-[7%] pt-10 pb-16 outline-none tablet:px-[6.5%] tablet:pt-12 tablet:pb-20 desktop:pb-24"
     >
-      <div className="mb-[23px] tablet:flex tablet:items-end tablet:justify-between tablet:gap-5">
-        <h2
-          id="features-title"
-          className="max-w-[330px] text-[23px] leading-tight font-extrabold tracking-[-0.7px]"
-        >
-          {featuresHeading.title}
-        </h2>
-        <p className="mt-[9px] max-w-[360px] text-[13px] text-muted-foreground tablet:mt-0">
-          {featuresHeading.description}
-        </p>
-      </div>
+      <SectionHeading
+        id="features-title"
+        align="split"
+        eyebrow={featuresHeading.eyebrow}
+        title={featuresHeading.title}
+        description={featuresHeading.description}
+      />
 
-      <ul className="grid grid-cols-1 gap-[11px] xs:grid-cols-2 tablet:gap-[17px] desktop:grid-cols-4">
-        {features.map((feature) => (
-          <li key={feature.title}>
+      <ul className="grid grid-cols-1 gap-4 xs:grid-cols-2 tablet:gap-5 desktop:grid-cols-4">
+        {features.map((feature, index) => (
+          <Reveal as="li" key={feature.title} stagger={index}>
             <FeatureCard feature={feature} />
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>
@@ -45,20 +46,17 @@ function FeatureCard({ feature }: { feature: Feature }) {
   return (
     <article
       className={cn(
-        'relative h-full min-h-[145px] overflow-hidden rounded-[20px] px-[15px] py-[18px] text-white transition-transform duration-200 hover:-translate-y-[5px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 xs:min-h-[160px] tablet:min-h-[175px] tablet:px-5 tablet:py-[23px]',
-        // Faint ring in the bottom-right corner, as in the design.
-        "after:pointer-events-none after:absolute after:-right-[38px] after:-bottom-[52px] after:size-[120px] after:rounded-full after:border after:border-white/25 after:content-['']",
+        'group hover-lift relative h-full min-h-[180px] overflow-hidden rounded-[22px] p-6 text-white tablet:min-h-[220px] tablet:p-7',
+        // Faint ring in the bottom-right corner, as in the design; it grows a little on hover.
+        "after:pointer-events-none after:absolute after:-right-[38px] after:-bottom-[52px] after:size-[130px] after:rounded-full after:border after:border-white/25 after:transition-[scale] after:duration-500 after:ease-smooth after:content-[''] group-hover:after:scale-125 motion-reduce:after:transition-none",
         toneClasses[feature.tone],
       )}
     >
-      <span
-        aria-hidden="true"
-        className="mb-5 grid size-[38px] place-items-center rounded-xl bg-white/20"
-      >
-        <Icon className="size-5" />
+      <span aria-hidden="true" className="icon-pop mb-6 grid size-11 place-items-center rounded-[13px] bg-white/20">
+        <Icon className="size-[22px]" />
       </span>
-      <h3 className="mb-1.5 text-sm leading-tight font-bold tablet:text-base">{feature.title}</h3>
-      <p className="max-w-[210px] text-xs leading-normal">{feature.description}</p>
+      <h3 className="mb-2 text-lg leading-tight font-extrabold tracking-[-0.3px] tablet:text-xl">{feature.title}</h3>
+      <p className="max-w-[240px] text-sm leading-[1.65]">{feature.description}</p>
     </article>
   )
 }
