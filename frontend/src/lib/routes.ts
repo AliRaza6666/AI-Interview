@@ -3,6 +3,7 @@
  */
 export const ROUTES = {
   home: '/',
+  about: '/about',
   login: '/login', // auth ticket not built yet: renders ComingSoonPage
 } as const
 
@@ -22,11 +23,17 @@ export interface SectionLink {
   section: SectionId
 }
 
-export const PUBLIC_NAV_LINKS: readonly SectionLink[] = [
-  { label: 'Home', section: 'home' },
-  { label: 'Features', section: 'features' },
-  { label: 'How It Works', section: 'how-it-works' },
-  { label: 'About', section: 'about' },
+export interface PublicNavLink {
+  label: string
+  /** A landing-page section (`/#features`) or a page route (`/about`). Page routes show as active. */
+  to: string
+}
+
+export const PUBLIC_NAV_LINKS: readonly PublicNavLink[] = [
+  { label: 'Home', to: sectionHref('home') },
+  { label: 'Features', to: sectionHref('features') },
+  { label: 'How It Works', to: sectionHref('how-it-works') },
+  { label: 'About', to: ROUTES.about },
 ]
 
 export const FOOTER_LINKS: readonly SectionLink[] = [

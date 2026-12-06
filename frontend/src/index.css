@@ -26,6 +26,7 @@
   --color-purple-soft: #f3efff; /* ghost buttons, eyebrow badges */
   --color-purple-strong: #7057cf; /* eyebrow text on purple-soft */
   --color-purple-deep: #5c4ab0; /* text on purple-light / purple-soft (ghost button, step numbers) */
+  --color-purple-line: #e0d7ff; /* border on purple-light surfaces: AI tip boxes, open FAQ item */
   --color-ink: #17152b; /* Main Text */
   --color-ink-soft: #4f4c60; /* nav links */
   --color-page: #faf9ff; /* app background */
@@ -48,6 +49,7 @@
   --shadow-btn: 0 9px 20px rgb(126 95 226 / 0.25);
   --shadow-btn-hover: 0 12px 25px rgb(126 95 226 / 0.34);
   --shadow-brand: 0 7px 15px rgb(122 91 224 / 0.25);
+  --shadow-tab: 0 4px 12px rgb(76 57 145 / 0.1); /* active pill tab */
 }
 
 /* Gradients (CLAUDE.md "Gradients" / "Feature color coding"). */

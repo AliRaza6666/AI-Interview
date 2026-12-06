@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, matchPath, useLocation } from 'react-router'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
@@ -13,8 +13,11 @@ const DESKTOP_MEDIA_QUERY = '(min-width: 901px)'
  * Navbar for public pages (landing, later login/signup). Spec §4.1, FR-3.
  * Below 901px the links collapse into a dropdown that opens from the menu button
  * (the full row does not fit between 681px and 900px).
+ * A link to a page route (e.g. /about) is marked aria-current="page" and shown in purple-dark
+ * while that page is open; section links (/#features) are never marked active.
  */
 export function PublicNavbar() {
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -81,11 +84,13 @@ export function PublicNavbar() {
       >
         <ul className="flex flex-col gap-1 desktop:flex-row desktop:items-center desktop:gap-6 xl:gap-[34px]">
           {PUBLIC_NAV_LINKS.map((link) => (
-            <li key={link.section}>
+            <li key={link.to}>
               <Link
-                to={sectionHref(link.section)}
+                to={link.to}
                 onClick={closeMenu}
-                className="flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold whitespace-nowrap text-ink-soft transition-colors outline-none hover:bg-purple-soft hover:text-purple-dark focus-visible:ring-3 focus-visible:ring-ring/50 desktop:min-h-0 desktop:px-0 desktop:py-1 desktop:text-[13px] desktop:hover:bg-transparent"
+                // Section links contain "#", so they never match a pathname and are never marked active.
+                aria-current={matchPath(link.to, pathname) ? 'page' : undefined}
+                className="flex min-h-11 items-center rounded-lg px-3 text-[15px] font-semibold whitespace-nowrap text-ink-soft transition-colors outline-none hover:bg-purple-soft hover:text-purple-dark focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-purple-soft aria-[current=page]:text-purple-dark desktop:min-h-0 desktop:px-0 desktop:py-1 desktop:text-[13px] desktop:hover:bg-transparent desktop:aria-[current=page]:bg-transparent"
               >
                 {link.label}
               </Link>

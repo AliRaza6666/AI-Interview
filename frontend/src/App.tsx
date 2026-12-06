@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import { PublicLayout } from '@/components/PublicLayout'
+import { AboutPage } from '@/pages/about/AboutPage'
 import { ComingSoonPage } from '@/pages/ComingSoonPage'
 import { LandingPage } from '@/pages/landing/LandingPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -10,6 +11,7 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route index element={<LandingPage />} />
+        <Route path={ROUTES.about} element={<AboutPage />} />
         <Route path={ROUTES.login} element={<ComingSoonPage pageName="Sign in" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
