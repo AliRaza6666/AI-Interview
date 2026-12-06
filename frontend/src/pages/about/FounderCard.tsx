@@ -5,6 +5,7 @@ import type { Founder } from './aboutContent'
 
 /**
  * Team card on the About page: name + role, photo, expertise chips, bio and optional links.
+ * Hover: the card lifts (hover-lift) and the photo zooms in a little.
  * The photo falls back to the founder's initials while it loads or if the file is missing, so a
  * real photo can be dropped into public/team/ later with no code change.
  */
@@ -12,30 +13,30 @@ export function FounderCard({ founder }: { founder: Founder }) {
   const links = founderLinks(founder)
 
   return (
-    <article className="relative isolate flex h-full flex-col overflow-hidden rounded-[20px] border border-line bg-surface p-[22px] shadow-card transition-[translate,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-float motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article className="group hover-lift relative isolate flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface p-6 shadow-card">
       {/* Decorative soft cut corner (bottom-left), behind the content. */}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-7 -left-7 -z-10 size-14 rotate-45 bg-purple-soft"
       />
 
-      <h3 className="text-base leading-snug font-extrabold tracking-[-0.3px] text-ink">{founder.name}</h3>
-      <p className="mt-0.5 text-xs text-muted-foreground">{founder.role}</p>
+      <h3 className="text-lg leading-snug font-extrabold tracking-[-0.4px] text-ink">{founder.name}</h3>
+      <p className="mt-0.5 text-[13px] text-muted-foreground">{founder.role}</p>
 
       <FounderPhoto name={founder.name} src={founder.photo} />
 
-      <ul aria-label={`${founder.name}'s expertise`} className="mt-4 flex flex-wrap gap-1.5">
+      <ul aria-label={`${founder.name}'s expertise`} className="mt-5 flex flex-wrap gap-1.5">
         {founder.expertise.map((skill) => (
           <li
             key={skill}
-            className="rounded-full bg-purple-light px-2.5 py-1 text-[11px] leading-tight font-bold text-purple-deep"
+            className="rounded-full bg-purple-light px-3 py-1 text-xs leading-tight font-bold text-purple-deep"
           >
             {skill}
           </li>
         ))}
       </ul>
 
-      <p className="mt-3 text-[12.5px] leading-[1.7] text-muted-foreground">{founder.bio}</p>
+      <p className="mt-4 text-sm leading-[1.7] text-muted-foreground">{founder.bio}</p>
 
       {links.length > 0 && (
         <ul className="mt-auto flex gap-2 pt-4">
@@ -45,9 +46,9 @@ export function FounderCard({ founder }: { founder: Founder }) {
                 href={href}
                 aria-label={label}
                 {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="grid size-8 place-items-center rounded-full bg-purple-soft text-purple-deep transition-[translate,background-color] duration-200 outline-none hover:-translate-y-0.5 hover:bg-purple-light focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="grid size-9 place-items-center rounded-full bg-purple-soft text-purple-deep transition-[translate,background-color] duration-200 outline-none hover:-translate-y-0.5 hover:bg-purple-light focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <Icon aria-hidden="true" className="size-[15px]" />
+                <Icon aria-hidden="true" className="size-4" />
               </a>
             </li>
           ))}
@@ -61,7 +62,7 @@ function FounderPhoto({ name, src }: { name: string; src: string }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
 
   return (
-    <div className="relative mt-4 aspect-square overflow-hidden rounded-[16px] bg-purple-light">
+    <div className="relative mt-5 aspect-square overflow-hidden rounded-[18px] bg-purple-light">
       {/* Faint orbit ring, as on the landing hero. */}
       <span aria-hidden="true" className="absolute inset-[14%] rounded-full border border-purple/18" />
 
@@ -84,7 +85,8 @@ function FounderPhoto({ name, src }: { name: string; src: string }) {
           onLoad={() => setStatus('loaded')}
           onError={() => setStatus('error')}
           className={cn(
-            'absolute inset-0 size-full object-cover object-top transition-opacity duration-300 motion-reduce:transition-none',
+            // Zooms in slightly while the card is hovered.
+            'absolute inset-0 size-full object-cover object-top transition-[opacity,scale] duration-700 ease-smooth group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100',
             status === 'loaded' ? 'opacity-100' : 'opacity-0',
           )}
         />
