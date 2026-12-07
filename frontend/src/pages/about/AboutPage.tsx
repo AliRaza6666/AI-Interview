@@ -1,13 +1,18 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Link } from 'react-router'
+import { ArrowUpRight, Sparkles } from 'lucide-react'
 import { CtaBanner } from '@/components/CtaBanner'
 import { Eyebrow } from '@/components/Eyebrow'
 import { Reveal } from '@/components/Reveal'
 import { SectionHeading } from '@/components/SectionHeading'
+import { Button } from '@/components/ui/button'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { PRIMARY_CTA_HREF } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 import {
   aboutCta,
   aboutHero,
+  aboutHeroCards,
   aboutStats,
   faqCategories,
   faqHeading,
@@ -19,7 +24,15 @@ import {
   type FaqCategory,
 } from './aboutContent'
 import { FaqAccordion } from './FaqAccordion'
-import { FounderCard } from './FounderCard'
+import { FounderCard, FounderPhoto } from './FounderCard'
+
+/*
+ * Layout follows the landing and How It Works pages: two-column hero (text + art), then sections
+ * with a SectionHeading, side padding 7% / 6.5%, vertical padding 64 → 80 → 96px, alternating
+ * white and bg-page backgrounds, and the CtaBanner at the end.
+ */
+const SECTION_X = 'px-[7%] tablet:px-[6.5%]'
+const SECTION_Y = 'py-16 tablet:py-20 desktop:py-24'
 
 /**
  * Public About page at /about. Rendered inside PublicLayout (landing navbar + footer).
@@ -44,53 +57,129 @@ export function AboutPage() {
   )
 }
 
+/** Two columns like the landing and How It Works heroes; stacked and centred below 681px. */
 function HeroSection() {
   return (
     <section
       aria-labelledby="about-title"
-      className="px-[7%] pt-[42px] pb-10 text-center tablet:px-[6.5%] tablet:pt-[54px] tablet:pb-[52px]"
+      className="grid items-center gap-10 px-[7%] pt-[42px] pb-12 text-center tablet:min-h-[490px] tablet:grid-cols-[1.02fr_0.98fr] tablet:gap-6 tablet:px-[6.5%] tablet:pt-[38px] tablet:pb-14 tablet:text-left desktop:gap-[35px] desktop:pt-[54px]"
     >
-      <Eyebrow className="mb-5 enter-0">{aboutHero.eyebrow}</Eyebrow>
+      <div>
+        <Eyebrow className="mb-5 enter-0">{aboutHero.eyebrow}</Eyebrow>
 
-      <h1
-        id="about-title"
-        className="mx-auto max-w-[760px] enter-1 text-[clamp(38px,11vw,51px)] leading-[1.08] font-[850] tracking-[-2px] tablet:text-[clamp(39px,5vw,59px)] tablet:tracking-[-2.8px]"
-      >
-        {aboutHero.titleStart}{' '}
-        {/* Own line at every width, like the landing hero ("… and / Shape Your Future."). */}
-        <span className="block text-orange-text">{aboutHero.titleAccent}</span>
-      </h1>
+        <h1
+          id="about-title"
+          className="mx-auto max-w-[570px] enter-1 text-[clamp(38px,11vw,51px)] leading-[1.08] font-[850] tracking-[-2px] text-ink tablet:mx-0 tablet:text-[clamp(39px,5vw,59px)] tablet:tracking-[-2.8px]"
+        >
+          {aboutHero.titleStart}{' '}
+          {/* Own line at every width, like the landing hero ("… and / Shape Your Future."). */}
+          <span className="block text-orange-text">{aboutHero.titleAccent}</span>
+        </h1>
 
-      <p className="mx-auto mt-[17px] max-w-[560px] enter-2 text-sm leading-[1.85] text-muted-foreground tablet:mt-5">
-        {aboutHero.description}
-      </p>
+        <p className="mx-auto mt-[17px] mb-[22px] max-w-[500px] enter-2 text-sm leading-[1.85] text-muted-foreground tablet:mx-0 tablet:mt-5 tablet:mb-[25px]">
+          {aboutHero.description}
+        </p>
 
-      <ul className="mt-[27px] flex justify-center gap-6 tablet:mt-[35px] tablet:gap-7 desktop:gap-[42px]">
-        {aboutStats.map((stat, index) => (
-          // One after another: enter-3, enter-4, enter-5.
-          <li key={stat.label} className={['enter-3', 'enter-4', 'enter-5'][index]}>
-            <strong className="block text-[25px] leading-[1.1] font-extrabold tracking-[-0.8px] tabular-nums">
-              {stat.value}
-            </strong>
-            <span className="mt-1 block text-xs leading-snug text-muted-foreground">{stat.label}</span>
-          </li>
-        ))}
-      </ul>
+        <div className="flex flex-wrap items-center justify-center gap-[13px] enter-3 tablet:justify-start">
+          <Button asChild>
+            <Link to={PRIMARY_CTA_HREF}>
+              {aboutHero.primaryCta} <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </Button>
+          {/* PublicLayout's useScrollToHash scrolls smoothly (instantly with reduced motion) and focuses #team. */}
+          <Button asChild variant="secondary">
+            <Link to="#team">{aboutHero.secondaryCta}</Link>
+          </Button>
+        </div>
+
+        <ul className="mt-[27px] flex enter-4 justify-center gap-6 tablet:mt-[35px] tablet:justify-start tablet:gap-7 desktop:gap-[42px]">
+          {aboutStats.map((stat) => (
+            <li key={stat.label}>
+              <strong className="block text-[25px] leading-[1.1] font-extrabold tracking-[-0.8px] text-ink tabular-nums">
+                {stat.value}
+              </strong>
+              <span className="mt-1 block text-xs leading-snug text-muted-foreground">{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <HeroArt />
     </section>
+  )
+}
+
+/**
+ * The four founders as a photo collage in the landing hero's orbit, with two floating cards.
+ * Decorative (the Team section below has the real cards), so it is hidden from screen readers.
+ * Rises in with the text, then floats gently (motion-safe only).
+ */
+function HeroArt() {
+  const [campus, team] = aboutHeroCards
+  const CampusIcon = campus.icon
+  const TeamIcon = team.icon
+  const floatCard =
+    'absolute z-10 flex items-center gap-2.5 rounded-[15px] border border-line bg-surface px-3.5 py-3 text-left shadow-float'
+
+  return (
+    <div aria-hidden="true" className="enter-2">
+      <div className="relative mx-auto aspect-square w-full max-w-[460px] select-none">
+        {/* Orbit, as the landing .orbit: light disc, darker band, light core, two thin rings. */}
+        <div className="absolute inset-[3%] rounded-full bg-purple-soft">
+          <div className="absolute inset-[9%] rounded-full bg-purple-light" />
+          <div className="absolute inset-[20%] rounded-full bg-purple-soft" />
+          <div className="absolute inset-[13%] rounded-full border border-surface" />
+          <div className="absolute inset-[27%] rounded-full border border-purple/20" />
+        </div>
+        <span className="absolute inset-0 motion-safe:animate-orbit">
+          <span className="absolute top-[3%] left-1/2 size-3 -translate-x-1/2 rounded-full bg-orange ring-4 ring-surface" />
+        </span>
+        <Sparkles className="absolute top-[8%] right-[12%] size-6 text-purple/50" />
+        <Sparkles className="absolute bottom-[14%] left-[6%] size-4 text-orange" />
+
+        {/* 2 × 2 photos; the right column sits a little lower, like a staggered collage. */}
+        <ul className="absolute top-1/2 left-1/2 grid w-[64%] -translate-1/2 grid-cols-2 gap-3 motion-safe:animate-float">
+          {founders.map((founder, index) => (
+            <li key={founder.id} className={cn(index % 2 === 1 && 'translate-y-5')}>
+              <FounderPhoto
+                name={founder.name}
+                src={founder.photo}
+                decorative
+                className="rounded-[20px] border-4 border-surface shadow-float"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <div className={cn(floatCard, 'top-[10%] left-0')}>
+          <span className="grid size-[30px] place-items-center rounded-[10px] bg-purple-light text-purple-deep">
+            <CampusIcon className="size-4" />
+          </span>
+          <span>
+            <strong className="block text-[13px] leading-tight font-extrabold text-ink">{campus.label}</strong>
+            <small className="block text-[11px] leading-tight text-muted-foreground">{campus.caption}</small>
+          </span>
+        </div>
+        <div className={cn(floatCard, 'right-0 bottom-[9%]')}>
+          <span className="grid size-[30px] place-items-center rounded-[10px] bg-tone-orange/15 text-tone-orange-strong">
+            <TeamIcon className="size-4" />
+          </span>
+          <span>
+            <strong className="block text-[13px] leading-tight font-extrabold text-ink">{team.label}</strong>
+            <small className="block text-[11px] leading-tight text-muted-foreground">{team.caption}</small>
+          </span>
+        </div>
+      </div>
+    </div>
   )
 }
 
 function MissionSection() {
   return (
-    <section
-      aria-labelledby="mission-title"
-      className="bg-page px-[7%] py-16 tablet:px-[6.5%] tablet:py-20"
-    >
-      <h2 id="mission-title" className="sr-only">
-        {missionHeading}
-      </h2>
+    <section aria-labelledby="mission-title" className={cn('bg-page', SECTION_X, SECTION_Y)}>
+      <SectionHeading id="mission-title" {...missionHeading} />
 
-      <ul className="grid grid-cols-1 gap-4 tablet:grid-cols-3 tablet:gap-5">
+      <ul className="mx-auto grid max-w-[1160px] grid-cols-1 gap-4 tablet:grid-cols-3 tablet:gap-5">
         {missionPoints.map(({ title, description, icon: Icon }, index) => (
           <Reveal
             as="li"
@@ -98,12 +187,17 @@ function MissionSection() {
             stagger={index}
             className="group hover-lift rounded-[22px] border border-line bg-surface p-6 shadow-card tablet:p-8"
           >
-            <span
-              aria-hidden="true"
-              className="icon-pop mb-5 grid size-12 place-items-center rounded-[14px] bg-purple-light text-purple-strong"
-            >
-              <Icon className="size-6" />
-            </span>
+            <div className="mb-5 flex items-start justify-between">
+              <span
+                aria-hidden="true"
+                className="icon-pop grid size-12 place-items-center rounded-[14px] bg-gradient-cta text-white shadow-card"
+              >
+                <Icon className="size-6" />
+              </span>
+              <span aria-hidden="true" className="text-sm font-extrabold text-purple/40 tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+            </div>
             <h3 className="mb-2 text-lg leading-snug font-extrabold tracking-[-0.3px] text-ink tablet:text-xl">
               {title}
             </h3>
@@ -121,11 +215,11 @@ function TeamSection() {
       id="team"
       tabIndex={-1}
       aria-labelledby="team-title"
-      className="px-[7%] py-16 outline-none tablet:px-[6.5%] tablet:py-20 desktop:py-24"
+      className={cn('outline-none', SECTION_X, SECTION_Y)}
     >
       <SectionHeading id="team-title" {...teamHeading} />
 
-      <ul className="grid grid-cols-1 gap-5 min-[560px]:grid-cols-2 desktop:grid-cols-4">
+      <ul className="mx-auto grid max-w-[1160px] grid-cols-1 gap-5 min-[560px]:grid-cols-2 desktop:grid-cols-4">
         {founders.map((founder, index) => (
           // One column (< 560px): cap the card width so the square photo doesn't fill the screen.
           <Reveal
@@ -213,7 +307,7 @@ function FaqSection() {
       id="faq"
       tabIndex={-1}
       aria-labelledby="faq-title"
-      className="bg-page px-[7%] py-16 outline-none tablet:px-[6.5%] tablet:py-20 desktop:py-24"
+      className={cn('bg-page outline-none', SECTION_X, SECTION_Y)}
     >
       <SectionHeading id="faq-title" {...faqHeading} />
 

@@ -23,7 +23,20 @@ interface IllustrationSlotProps {
    * like the landing illustration. Step: lazy-loaded, framed on the feature tint.
    */
   variant?: 'step' | 'hero'
+  /** Placeholder only: draw the two floating cards (default). Off for small slots: orbit and tile only. */
+  cards?: boolean
+  /**
+   * Placeholder only: replaces the sample-score card with a label card, like the landing hero's
+   * "Career Ready" card (used by /get-started).
+   */
+  badge?: PlaceholderBadge
   className?: string
+}
+
+export interface PlaceholderBadge {
+  label: string
+  caption?: string
+  icon: LucideIcon
 }
 
 /**
@@ -32,7 +45,16 @@ interface IllustrationSlotProps {
  * feature icon tile, two floating cards) fills a rounded tinted frame, so the team can drop the real
  * images into public/how-it-works/ later with no code change.
  */
-export function IllustrationSlot({ src, alt, accent, icon, variant = 'step', className }: IllustrationSlotProps) {
+export function IllustrationSlot({
+  src,
+  alt,
+  accent,
+  icon,
+  variant = 'step',
+  cards = true,
+  badge,
+  className,
+}: IllustrationSlotProps) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
   const isHero = variant === 'hero'
   const bare = isHero && status === 'loaded'
@@ -48,7 +70,7 @@ export function IllustrationSlot({ src, alt, accent, icon, variant = 'step', cla
         className,
       )}
     >
-      {status !== 'loaded' && <Placeholder accent={accent} icon={icon} />}
+      {status !== 'loaded' && <Placeholder accent={accent} icon={icon} cards={cards} badge={badge} />}
 
       {status !== 'error' && (
         <img
@@ -92,14 +114,32 @@ const CHART_BARS = [
  * Everything is sized in em from a font size tied to the slot width, so it looks the same from a
  * 250px phone column to a 560px hero.
  */
-function Placeholder({ accent, icon: Icon }: { accent: FeatureKey; icon: LucideIcon }) {
+function Placeholder({
+  accent,
+  icon: Icon,
+  cards,
+  badge,
+}: {
+  accent: FeatureKey
+  icon: LucideIcon
+  cards: boolean
+  badge?: PlaceholderBadge
+}) {
   const style = featureStyles[accent]
   const sample = placeholderSamples[accent]
+  const BadgeIcon = badge?.icon
   const floatCard =
     'absolute rounded-[max(10px,1.25em)] border border-line bg-surface px-[1.1em] py-[0.85em] shadow-float'
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 text-[clamp(7px,2.5cqw,12px)] select-none">
+    // Without cards the tile is the only content, so it scales up faster (about 60px in a 280px slot).
+    <div
+      aria-hidden="true"
+      className={cn(
+        'absolute inset-0 select-none',
+        cards ? 'text-[clamp(7px,2.5cqw,12px)]' : 'text-[clamp(9px,4cqw,12px)]',
+      )}
+    >
       {/* Orbit, as the landing .orbit: light disc, darker band, light core, two thin rings. */}
       <div className="absolute top-1/2 left-1/2 aspect-square h-[88%] -translate-1/2 rounded-full bg-surface/55">
         <div className={cn('absolute inset-[8%] rounded-full', style.tint)} />
@@ -121,33 +161,51 @@ function Placeholder({ accent, icon: Icon }: { accent: FeatureKey; icon: LucideI
         <Icon className="size-[2.4em]" strokeWidth={1.8} />
       </div>
 
-      {/* Card 1: sample score. */}
-      <div className={cn(floatCard, 'top-[9%] left-[5%] flex items-center gap-[0.8em]')}>
-        <span
-          className={cn('grid size-[2.6em] shrink-0 place-items-center rounded-[max(8px,0.85em)]', style.tint, style.text)}
-        >
-          <Icon className="size-[1.35em]" />
-        </span>
-        <span>
-          <strong className="block text-[1.05em] leading-tight font-extrabold whitespace-nowrap text-ink">
-            {sample.label}
-          </strong>
-          <ScoreChip score={sample.score} className="mt-[0.4em] text-[0.8em]" />
-        </span>
-      </div>
+      {cards && (
+        <>
+          {/* Card 1: sample score, or the badge (label card) when one is given. */}
+          <div className={cn(floatCard, 'top-[9%] left-[5%] flex items-center gap-[0.8em]')}>
+            <span
+              className={cn(
+                'grid size-[2.6em] shrink-0 place-items-center rounded-[max(8px,0.85em)]',
+                style.tint,
+                style.text,
+              )}
+            >
+              {BadgeIcon ? <BadgeIcon className="size-[1.35em]" /> : <Icon className="size-[1.35em]" />}
+            </span>
+            <span>
+              <strong className="block text-[1.05em] leading-tight font-extrabold whitespace-nowrap text-ink">
+                {badge ? badge.label : sample.label}
+              </strong>
+              {badge ? (
+                badge.caption && (
+                  <small className="mt-[0.2em] hidden text-[0.75em] leading-tight text-muted-foreground @sm:block">
+                    {badge.caption}
+                  </small>
+                )
+              ) : (
+                <ScoreChip score={sample.score} className="mt-[0.4em] text-[0.8em]" />
+              )}
+            </span>
+          </div>
 
-      {/* Card 2: mini progress chart. */}
-      <div className={cn(floatCard, 'right-[5%] bottom-[8%] w-[13.5em]')}>
-        <strong className="block text-[1.05em] leading-tight font-extrabold text-ink">{placeholderChart.title}</strong>
-        <small className="mt-[0.2em] hidden text-[0.75em] leading-tight text-muted-foreground @sm:block">
-          {placeholderChart.caption}
-        </small>
-        <div className="mt-[0.7em] flex h-[4.4em] items-end gap-[0.55em] px-[0.25em]">
-          {CHART_BARS.map((bar, index) => (
-            <i key={index} className={cn('block flex-1 rounded-t-[5px] rounded-b-[2px]', bar.height, bar.color)} />
-          ))}
-        </div>
-      </div>
+          {/* Card 2: mini progress chart. */}
+          <div className={cn(floatCard, 'right-[5%] bottom-[8%] w-[13.5em]')}>
+            <strong className="block text-[1.05em] leading-tight font-extrabold text-ink">
+              {placeholderChart.title}
+            </strong>
+            <small className="mt-[0.2em] hidden text-[0.75em] leading-tight text-muted-foreground @sm:block">
+              {placeholderChart.caption}
+            </small>
+            <div className="mt-[0.7em] flex h-[4.4em] items-end gap-[0.55em] px-[0.25em]">
+              {CHART_BARS.map((bar, index) => (
+                <i key={index} className={cn('block flex-1 rounded-t-[5px] rounded-b-[2px]', bar.height, bar.color)} />
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
