@@ -4,20 +4,21 @@ import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
 import { useScrolled } from '@/hooks/useScrolled'
-import { PRIMARY_CTA_HREF, PUBLIC_NAV_LINKS, sectionHref } from '@/lib/routes'
+import { isAuthPath, PRIMARY_CTA_HREF, PUBLIC_NAV_LINKS, sectionHref } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 /** Same value as --breakpoint-desktop in index.css: from this width the links show as a row. */
 const DESKTOP_MEDIA_QUERY = '(min-width: 901px)'
 
 /**
- * Navbar for public pages (landing, later login/signup). Spec §4.1, FR-3.
+ * Navbar for public pages (landing, About, How It Works, and the /get-started auth screen). Spec §4.1, FR-3.
  * Below 901px the links collapse into a dropdown that opens from the menu button
  * (the full row does not fit between 681px and 900px).
  * A link to a page route (e.g. /about) is marked aria-current="page" and shown in purple-dark
  * while that page is open; section links (/#features) are never marked active.
  * The bar sticks to the top of the screen. Over the page top it is almost clear glass; once the page
  * scrolls it turns frosted white so the links stay readable over the content below.
+ * On the auth screen the "Get Started" button is hidden: it would link to the page already open.
  */
 export function PublicNavbar() {
   const { pathname } = useLocation()
@@ -26,6 +27,7 @@ export function PublicNavbar() {
   const toggleRef = useRef<HTMLButtonElement>(null)
   const navId = useId()
   const scrolled = useScrolled()
+  const onAuthPage = isAuthPath(pathname)
 
   useEffect(() => {
     if (!menuOpen) return
@@ -114,11 +116,13 @@ export function PublicNavbar() {
           <Link to={sectionHref('features')}>Explore</Link>
         </Button>
         {/* Hidden below 480px, where it doesn't fit next to the logo; the hero CTA sits right below. */}
-        <Button asChild size="sm" className="hidden min-[480px]:inline-flex tablet:px-[23px] tablet:py-3 tablet:text-[13px]">
-          <Link to={PRIMARY_CTA_HREF}>
-            Get Started <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </Button>
+        {!onAuthPage && (
+          <Button asChild size="sm" className="hidden min-[480px]:inline-flex tablet:px-[23px] tablet:py-3 tablet:text-[13px]">
+            <Link to={PRIMARY_CTA_HREF}>
+              Get Started <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
         <button
           ref={toggleRef}
           type="button"

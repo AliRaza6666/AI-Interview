@@ -1,4 +1,4 @@
-import { Compass, Lightbulb, Target, type LucideIcon } from 'lucide-react'
+import { Compass, GraduationCap, Lightbulb, Target, Users, type LucideIcon } from 'lucide-react'
 
 /*
  * All About-page copy (/about). Edit text here: the components in this folder only render it.
@@ -28,7 +28,15 @@ export const aboutHero = {
   titleAccent: 'for Students.',
   description:
     'Career Compass is our Final Year Project at PUCIT, University of the Punjab. We are building an AI career-preparation platform that helps students get ready for Software Engineering jobs in Pakistan, with resume analysis, mock tests, AI mock interviews and a personal roadmap, all in one place.',
+  primaryCta: 'Get Started',
+  secondaryCta: 'Meet the Team',
 } as const
+
+/** The two floating cards on the hero art (team photo collage). Decorative: hidden from screen readers. */
+export const aboutHeroCards: readonly { label: string; caption: string; icon: LucideIcon }[] = [
+  { label: 'PUCIT', caption: 'University of the Punjab', icon: GraduationCap },
+  { label: '4 Founders', caption: 'BS IT · Session 2023-27', icon: Users },
+]
 
 export const aboutStats: readonly AboutStat[] = [
   { value: '4', label: 'Founders' },
@@ -36,8 +44,11 @@ export const aboutStats: readonly AboutStat[] = [
   { value: '1', label: 'Goal: job-ready graduates' },
 ]
 
-/** Screen-reader heading for the mission strip (the strip itself shows only the three cards). */
-export const missionHeading = 'Our mission, motivation and approach'
+export const missionHeading = {
+  eyebrow: 'Our story',
+  title: 'Why Career Compass Exists',
+  description: 'A clear goal, a real problem and a practical way to solve it.',
+} as const
 
 export const missionPoints: readonly MissionPoint[] = [
   {
