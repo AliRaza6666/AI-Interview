@@ -1,0 +1,390 @@
+{
+  "session": {
+    "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+    "started_at": "2026-12-08T10:42:45.057204+00:00",
+    "finished_at": "2026-12-08T10:45:50.793572+00:00",
+    "question_count": 3
+  },
+  "questions": [
+    {
+      "question_id": "q1",
+      "question": "Tell me about yourself and the experience most relevant to this role.",
+      "cv": {
+        "question_id": "q1",
+        "answer_start_s": 6.33,
+        "answer_end_s": 24.037,
+        "answer_duration_s": 17.71,
+        "frames": 89,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 1.0,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.2584,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      },
+      "voice": {
+        "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+        "question_id": "q1",
+        "transcript": "Tell me about yourself and the experience most relevant to this role I am checking the angry expression and then neutral and then happiness Okay",
+        "duration_s": 17.632,
+        "speech_time_s": 13.646,
+        "silence_time_s": 3.986,
+        "pause_count": 3,
+        "longest_pause_s": 0.676,
+        "speaking_rate_wpm": 109.9,
+        "filler_counts": {},
+        "repeated_phrases": [],
+        "repetition_count": 0,
+        "false_start_count": 0,
+        "mean_speech_level_dbfs": -37.68,
+        "transcription_confidence": 0.8499,
+        "suggestions": [
+          "There were 3 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer."
+        ],
+        "limitations": [
+          "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+          "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+          "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+          "No grammar, coherence or relevance assessment is performed in this local-only version."
+        ]
+      },
+      "audio_warnings": []
+    },
+    {
+      "question_id": "q2",
+      "question": "Describe a challenging problem you solved. What steps did you take, and what was the result?",
+      "cv": {
+        "question_id": "q2",
+        "answer_start_s": 55.386,
+        "answer_end_s": 85.543,
+        "answer_duration_s": 30.16,
+        "frames": 151,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 0.9934,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.0,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      },
+      "voice": {
+        "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+        "question_id": "q2",
+        "transcript": "Okay, describe a challenging problem you solved and what steps did you take and what was the result and now the expression is neutral and If I again check for angry It's not showing for confusion or anything other than so okay for next question and Till now we are showing the recording answer and the speak now and when I see enter then I show the analyzing the answer",
+        "duration_s": 30.048,
+        "speech_time_s": 25.198,
+        "silence_time_s": 4.85,
+        "pause_count": 2,
+        "longest_pause_s": 2.34,
+        "speaking_rate_wpm": 166.7,
+        "filler_counts": {},
+        "repeated_phrases": [],
+        "repetition_count": 0,
+        "false_start_count": 0,
+        "mean_speech_level_dbfs": -37.69,
+        "transcription_confidence": 0.8336,
+        "suggestions": [
+          "There were 2 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer."
+        ],
+        "limitations": [
+          "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+          "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+          "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+          "No grammar, coherence or relevance assessment is performed in this local-only version."
+        ]
+      },
+      "audio_warnings": []
+    },
+    {
+      "question_id": "q3",
+      "question": "Why are you interested in this role, and what strengths would you bring?",
+      "cv": {
+        "question_id": "q3",
+        "answer_start_s": 126.557,
+        "answer_end_s": 146.764,
+        "answer_duration_s": 20.21,
+        "frames": 101,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 1.0,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.0198,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      },
+      "voice": {
+        "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+        "question_id": "q3",
+        "transcript": "Why are you why are you interested in this role and what strengths would you bring and it is expecting the answer? and I am not currently giving the answer just judging the whole the model and Regarding the answer speak now enter finish. Okay. I am going to finish the interview process",
+        "duration_s": 20.128,
+        "speech_time_s": 17.748,
+        "silence_time_s": 2.38,
+        "pause_count": 2,
+        "longest_pause_s": 0.772,
+        "speaking_rate_wpm": 179.2,
+        "filler_counts": {},
+        "repeated_phrases": [
+          "why are you"
+        ],
+        "repetition_count": 1,
+        "false_start_count": 0,
+        "mean_speech_level_dbfs": -39.03,
+        "transcription_confidence": 0.8614,
+        "suggestions": [
+          "There were 2 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer.",
+          "Review 1 repeated word or phrase instance(s) and try a brief pause before restarting."
+        ],
+        "limitations": [
+          "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+          "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+          "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+          "No grammar, coherence or relevance assessment is performed in this local-only version."
+        ]
+      },
+      "audio_warnings": []
+    }
+  ],
+  "cv_report": {
+    "session": {
+      "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+      "source": "webcam:0",
+      "duration_s": 179.41,
+      "frames_sampled": 885,
+      "frames_total": 2554,
+      "sample_fps": 5.0,
+      "resolution": "640x480",
+      "started_at": "2026-12-08T10:42:50+00:00",
+      "started_at_epoch": 1796726570.6417546,
+      "events": 11,
+      "models": {
+        "face_landmarker": "face_landmarker.task",
+        "pose_landmarker": "pose_landmarker_lite.task",
+        "expression": "enet_b0_8_best_vgaf.onnx"
+      }
+    },
+    "face": {
+      "frames": 885,
+      "present_frames": 885,
+      "presence_rate": 1.0,
+      "longest_absence_s": 0.0,
+      "absence_episodes": 0
+    },
+    "gaze": {
+      "frames_evaluated": 885,
+      "camera_rate": 0.9887,
+      "away_rate": 0.0113,
+      "unknown_rate": 0.0,
+      "direction_rates": {
+        "up": 0.0113
+      },
+      "away_episodes": 0,
+      "longest_away_s": 0.59,
+      "mean_abs_head_yaw_deg": 3.72,
+      "mean_abs_head_pitch_deg": 10.71,
+      "recenter_yaw_deg": -3.28,
+      "recenter_pitch_deg": 9.87
+    },
+    "expression": {
+      "frames_evaluated": 885,
+      "label_rates": {
+        "Neutral": 0.8972,
+        "Anger": 0.0938,
+        "Happiness": 0.0056,
+        "Surprise": 0.0034
+      },
+      "group_rates": {
+        "neutral": 0.8972,
+        "positive": 0.0056,
+        "other": 0.0972
+      },
+      "dominant_label": "Neutral",
+      "dominant_group": "neutral"
+    },
+    "posture": {
+      "frames_evaluated": 885,
+      "upper_body_visible_rate": 1.0,
+      "flag_rates": {
+        "shoulders_tilted": 0.0068,
+        "head_off_center": 0.0034,
+        "head_lowered": 0.0441,
+        "moved_closer": 0.0,
+        "moved_away": 0.0
+      },
+      "mean_abs_shoulder_tilt_deg": 5.07,
+      "mean_abs_head_offset_ratio": 0.058,
+      "flag_episodes": {
+        "shoulders_tilted": 0,
+        "head_off_center": 0,
+        "head_lowered": 1,
+        "moved_closer": 0,
+        "moved_away": 0
+      }
+    },
+    "scores": {
+      "face_presence": 100.0,
+      "camera_focus": 98.9,
+      "posture_stability": 95.6,
+      "overall": 98.2
+    },
+    "strengths": [
+      "Face stayed visible to the camera (100% of the session).",
+      "Mostly camera-facing (99% of the time).",
+      "Posture stayed steady: level shoulders and a centred head for most of the session."
+    ],
+    "suggestions": [
+      {
+        "category": "expression",
+        "title": "Consider a brief smile at natural moments",
+        "message": "The classifier rarely saw a smile-like expression. A short smile when greeting, when a question is finished or when closing can make delivery feel more engaged. Keep it natural.",
+        "evidence": "'positive' expression category in 1% of frames; dominant category: Neutral"
+      }
+    ],
+    "disclaimer": "These observations are approximate, computed automatically from video, and describe only visible behaviour (face position, head direction, expression category, shoulder/head geometry). They do not measure confidence, honesty, nervousness or emotions, and should be read as practice hints, not judgements.",
+    "questions": [
+      {
+        "question_id": "q1",
+        "answer_start_s": 6.33,
+        "answer_end_s": 24.037,
+        "answer_duration_s": 17.71,
+        "frames": 89,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 1.0,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.2584,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      },
+      {
+        "question_id": "q2",
+        "answer_start_s": 55.386,
+        "answer_end_s": 85.543,
+        "answer_duration_s": 30.16,
+        "frames": 151,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 0.9934,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.0,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      },
+      {
+        "question_id": "q3",
+        "answer_start_s": 126.557,
+        "answer_end_s": 146.764,
+        "answer_duration_s": 20.21,
+        "frames": 101,
+        "face_presence_rate": 1.0,
+        "camera_focus_rate": 1.0,
+        "dominant_expression_group": "neutral",
+        "posture_flag_rates": {
+          "shoulders_tilted": 0.0,
+          "head_off_center": 0.0,
+          "head_lowered": 0.0198,
+          "moved_closer": 0.0,
+          "moved_away": 0.0
+        }
+      }
+    ]
+  },
+  "voice_reports": [
+    {
+      "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+      "question_id": "q1",
+      "transcript": "Tell me about yourself and the experience most relevant to this role I am checking the angry expression and then neutral and then happiness Okay",
+      "duration_s": 17.632,
+      "speech_time_s": 13.646,
+      "silence_time_s": 3.986,
+      "pause_count": 3,
+      "longest_pause_s": 0.676,
+      "speaking_rate_wpm": 109.9,
+      "filler_counts": {},
+      "repeated_phrases": [],
+      "repetition_count": 0,
+      "false_start_count": 0,
+      "mean_speech_level_dbfs": -37.68,
+      "transcription_confidence": 0.8499,
+      "suggestions": [
+        "There were 3 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer."
+      ],
+      "limitations": [
+        "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+        "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+        "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+        "No grammar, coherence or relevance assessment is performed in this local-only version."
+      ]
+    },
+    {
+      "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+      "question_id": "q2",
+      "transcript": "Okay, describe a challenging problem you solved and what steps did you take and what was the result and now the expression is neutral and If I again check for angry It's not showing for confusion or anything other than so okay for next question and Till now we are showing the recording answer and the speak now and when I see enter then I show the analyzing the answer",
+      "duration_s": 30.048,
+      "speech_time_s": 25.198,
+      "silence_time_s": 4.85,
+      "pause_count": 2,
+      "longest_pause_s": 2.34,
+      "speaking_rate_wpm": 166.7,
+      "filler_counts": {},
+      "repeated_phrases": [],
+      "repetition_count": 0,
+      "false_start_count": 0,
+      "mean_speech_level_dbfs": -37.69,
+      "transcription_confidence": 0.8336,
+      "suggestions": [
+        "There were 2 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer."
+      ],
+      "limitations": [
+        "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+        "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+        "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+        "No grammar, coherence or relevance assessment is performed in this local-only version."
+      ]
+    },
+    {
+      "session_id": "76862bf6-f0c3-4340-970c-a84867317970",
+      "question_id": "q3",
+      "transcript": "Why are you why are you interested in this role and what strengths would you bring and it is expecting the answer? and I am not currently giving the answer just judging the whole the model and Regarding the answer speak now enter finish. Okay. I am going to finish the interview process",
+      "duration_s": 20.128,
+      "speech_time_s": 17.748,
+      "silence_time_s": 2.38,
+      "pause_count": 2,
+      "longest_pause_s": 0.772,
+      "speaking_rate_wpm": 179.2,
+      "filler_counts": {},
+      "repeated_phrases": [
+        "why are you"
+      ],
+      "repetition_count": 1,
+      "false_start_count": 0,
+      "mean_speech_level_dbfs": -39.03,
+      "transcription_confidence": 0.8614,
+      "suggestions": [
+        "There were 2 pause(s) of at least 0.5s; review the recording to check whether they help or interrupt your answer.",
+        "Review 1 repeated word or phrase instance(s) and try a brief pause before restarting."
+      ],
+      "limitations": [
+        "Automatic transcription may omit or alter fillers, repetitions and false starts; verify the transcript.",
+        "False starts count only partial words explicitly marked with a hyphen in the transcript.",
+        "Transcription confidence and signal level are not pronunciation or intelligibility scores.",
+        "No grammar, coherence or relevance assessment is performed in this local-only version."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+[project]
+name = "interview-voice"
+version = "0.1.0"
+description = "Local speech and delivery analysis for AI mock interviews."
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = []
+
+[project.optional-dependencies]
+models = ["faster-whisper>=1.1,<2", "silero-vad>=6,<7"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+interview-voice = "interview_voice.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

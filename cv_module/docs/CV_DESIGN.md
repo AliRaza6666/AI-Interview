@@ -11,9 +11,9 @@ deviation can be accepted or reverted.
 * The CV module uses the **live webcam only**. All prerecorded-video / file-upload code
   was removed (see 4.1). Reports are produced from live sessions (or from a saved
   observation log of a live session, never from a video file).
-* Another team owns audio (TTS, microphone capture, speech-to-text, speech analysis)
-  and question generation. This module implements none of that and does not import
-  their code; the only coupling is the event contract in section 3.
+* Voice analysis lives in the separate `voice_module/` package. This CV module does
+  not capture or analyze audio and does not import the voice package; reports can be
+  joined by the shared session and question identifiers described in section 3.
 * Development machine: Windows 11, no working webcam, Python 3.11 managed by `uv`.
   Verification therefore used in-memory synthetic frames; the webcam path is
   implemented but **untested on hardware**.

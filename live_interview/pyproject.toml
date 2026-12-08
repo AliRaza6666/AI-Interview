@@ -1,0 +1,25 @@
+[project]
+name = "interview-live"
+version = "0.1.0"
+description = "Combined live webcam and voice mock-interview runner."
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "interview-cv",
+    "interview-voice[models]",
+    "pyttsx3>=2.90",
+    "sounddevice>=0.5",
+]
+
+[tool.uv.sources]
+interview-cv = { path = "../cv_module", editable = true }
+interview-voice = { path = "../voice_module", editable = true }
+
+[project.scripts]
+interview-live = "interview_live.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
