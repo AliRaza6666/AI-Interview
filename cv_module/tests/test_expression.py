@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from interview_cv.analyzers.expression import ExpressionClassifier, crop_face, preprocess, softmax
-from interview_cv.config import EXPRESSION_GROUPS, HSEMOTION_LABELS
+from interview_cv.analyzers.expression import ExpressionClassifier, crop_face, preprocess, softmax, validate_groups
+from interview_cv.models import EXPRESSION_GROUPS, HSEMOTION_LABELS, TASK_EXPRESSION
 from interview_cv.schemas import BBox
 
 
@@ -36,11 +36,19 @@ def test_groups_cover_all_labels():
     assert set(EXPRESSION_GROUPS.values()) == {"neutral", "positive", "other"}
 
 
+def test_validate_groups_rejects_unmapped_or_unknown_groups():
+    validate_groups(("A", "B"), {"A": "neutral", "B": "other"})
+    with pytest.raises(ValueError, match="without a group"):
+        validate_groups(("A", "B"), {"A": "neutral"})
+    with pytest.raises(ValueError, match="unknown expression groups"):
+        validate_groups(("A",), {"A": "happy"})
+
+
 @pytest.mark.integration
 def test_classifier_on_sample_image(model_paths, sample_image):
     import cv2
 
-    clf = ExpressionClassifier(model_paths.expression_onnx_path)
+    clf = ExpressionClassifier(model_paths.path(TASK_EXPRESSION))
     rgb = cv2.cvtColor(sample_image, cv2.COLOR_BGR2RGB)
     # Approximate face box for the sample photo (face occupies the upper-middle region).
     obs = clf.classify(rgb, BBox(0.38, 0.13, 0.27, 0.21))

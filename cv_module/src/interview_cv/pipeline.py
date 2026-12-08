@@ -12,12 +12,11 @@ from typing import Optional
 
 import numpy as np
 
-from .analyzers.base import FrameContext
-from .analyzers.expression import ExpressionClassifier
-from .analyzers.face import FaceAnalyzer, FaceResult
+from .analyzers.base import ExpressionBackend, FaceBackend, FrameContext, PostureBackend
+from .analyzers.face import FaceResult
 from .analyzers.gaze import estimate_gaze
-from .analyzers.posture import PostureAnalyzer
 from .config import PipelineConfig
+from .models import LANDMARKS_MEDIAPIPE_FACE_478, TASK_EXPRESSION, TASK_FACE, TASK_POSE, create_backend
 from .schemas import FaceObservation, FrameObservation
 
 log = logging.getLogger(__name__)
@@ -48,20 +47,38 @@ class InterviewCVPipeline:
 
     Each analyzer is isolated: an exception inside one is logged, recorded in
     ``FrameObservation.errors`` and leaves that field ``None`` for the frame.
+
+    Which model runs each task comes from ``config.models`` (names from the catalog in
+    ``models.py``); this class only uses the backend protocols in ``analyzers/base.py``.
     """
 
     def __init__(self, config: Optional[PipelineConfig] = None):
         self.config = config or PipelineConfig()
         cfg = self.config
-        self.face: Optional[FaceAnalyzer] = None
-        self.expression: Optional[ExpressionClassifier] = None
-        self.posture: Optional[PostureAnalyzer] = None
-        if cfg.enable_face or cfg.enable_gaze or cfg.enable_expression:
-            self.face = FaceAnalyzer(cfg.models.face_landmarker_path, cfg.face)
-        if cfg.enable_expression:
-            self.expression = ExpressionClassifier(cfg.models.expression_onnx_path, cfg.expression)
-        if cfg.enable_posture:
-            self.posture = PostureAnalyzer(cfg.models.pose_landmarker_path, cfg.posture)
+        self.face: Optional[FaceBackend] = None
+        self.expression: Optional[ExpressionBackend] = None
+        self.posture: Optional[PostureBackend] = None
+        self._model_names: dict[str, str] = {}
+        self._gaze_supported = False
+        try:
+            if TASK_FACE in cfg.required_tasks():
+                spec = cfg.models.spec(TASK_FACE)
+                self.face = create_backend(spec, cfg.models.model_dir, cfg.face)
+                self._model_names[TASK_FACE] = spec.name
+                self._gaze_supported = spec.options.get("landmarks") == LANDMARKS_MEDIAPIPE_FACE_478
+                if cfg.enable_gaze and not self._gaze_supported:
+                    log.warning("face model '%s' has no iris landmarks; gaze estimation is disabled", spec.name)
+            if cfg.enable_expression:
+                spec = cfg.models.spec(TASK_EXPRESSION)
+                self.expression = create_backend(spec, cfg.models.model_dir, cfg.expression)
+                self._model_names[TASK_EXPRESSION] = spec.name
+            if cfg.enable_posture:
+                spec = cfg.models.spec(TASK_POSE)
+                self.posture = create_backend(spec, cfg.models.model_dir, cfg.posture)
+                self._model_names[TASK_POSE] = spec.name
+        except Exception:
+            self.close()  # release whatever was already loaded
+            raise
 
     # ------------------------------------------------------------------ per frame
     def analyze(self, image_bgr: np.ndarray, timestamp_s: float, frame_index: int = 0) -> FrameAnalysis:
@@ -80,8 +97,8 @@ class InterviewCVPipeline:
 
         face_present = bool(face_result and face_result.observation.present)
 
-        if self.config.enable_gaze and face_result is not None:
-            if face_present:
+        if self.config.enable_gaze and self._gaze_supported and face_result is not None:
+            if face_present and face_result.landmarks is not None:
                 try:
                     aspect = ctx.width / float(ctx.height) if ctx.height else 1.0
                     obs.gaze = estimate_gaze(face_result.landmarks, face_result.observation.head_pose, self.config.gaze, aspect)
@@ -114,16 +131,12 @@ class InterviewCVPipeline:
 
     def finalize(self) -> None:
         """Call once at the end of a session: finalizes the posture baseline for short sessions."""
-        if self.posture is not None and not self.posture.baseline.ready:
-            self.posture.baseline.finalize()
+        if self.posture is not None:
+            self.posture.finalize()
 
     def model_names(self) -> dict[str, str]:
-        cfg = self.config
-        return {
-            "face_landmarker": cfg.models.face_landmarker,
-            "pose_landmarker": cfg.models.pose_landmarker,
-            "expression": cfg.models.expression_onnx,
-        }
+        """Catalog names of the loaded models, by task (stored in the session log)."""
+        return dict(self._model_names)
 
     def close(self) -> None:
         for a in (self.face, self.expression, self.posture):

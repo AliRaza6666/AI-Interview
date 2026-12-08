@@ -23,7 +23,7 @@ and produces a feedback report. There is no video-file or upload processing.
 What it does:
 
 - **Face detection and landmarks** – MediaPipe Face Landmarker; face presence, bounding box, head pose.
-- **Facial expression** – HSEmotion model running on ONNX Runtime; 8 raw classes grouped into neutral / positive / other.
+- **Facial expression** – HSEmotion model on ONNX Runtime; **off by default** for the first release (`--expression` to enable).
 - **Approximate gaze** – head pose plus iris position to tell camera-facing from looking away.
 - **Posture** – MediaPipe Pose Landmarker; shoulder tilt, head position, distance changes versus a session baseline.
 - **Session manager** – `CVSession` starts/stops the webcam, records timestamped observations and accepts interview lifecycle events (`interview_started`, `question_started`, `answer_started`, `answer_ended`, `interview_ended`) so observations are tied to questions.
@@ -39,11 +39,20 @@ cd cv_module
 uv sync --extra dev                              # or: pip install -r requirements.txt && pip install -e .
 interview-cv download-models --samples           # fetches ~25 MB of model files (not committed)
 interview-cv run --camera 0 --max-seconds 60 --show --report report.json
-pytest                                           # 54 tests, no webcam required
+pytest                                           # no webcam required
+interview-cv list-models                         # models are swappable by name (--pose-model etc.)
 ```
 
-Details: [cv_module/README.md](../cv_module/README.md) (setup, usage, layout) and
-[cv_module/docs/CV_DESIGN.md](../cv_module/docs/CV_DESIGN.md) (architecture, event contract, design decisions).
+## Documentation
+
+This is the project's only README. Everything else lives next to it in `docs/`:
+
+| File | Contents |
+|---|---|
+| [cv-module.md](cv-module.md) | CV module: setup, usage, swapping models, layout, tests |
+| [cv-design.md](cv-design.md) | CV architecture, design decisions and deviations |
+| [cv-audio-contract.md](cv-audio-contract.md) | Events and identifiers shared by the CV and audio modules |
+| [audio-module.md](audio-module.md) | Audio module (placeholder until the audio team adds it) |
 
 ## Tech stack
 

@@ -2,7 +2,9 @@
 
     interview-cv run --camera 0 --max-seconds 60 --report report.json --log observations.jsonl
     interview-cv run --camera 0 --show                 # preview window; q / Esc stops the session
-    interview-cv download-models [--dir PATH] [--samples]
+    interview-cv run --pose-model mediapipe-pose-full --expression-model hsemotion-enet-b2-8
+    interview-cv list-models                           # every model name, by task
+    interview-cv download-models [--dir PATH] [--model NAME ...] [--all] [--samples]
     interview-cv report --log observations.jsonl [--report report.json]
 
 The ``run`` command is a manual test harness for the session manager. In the real
@@ -19,7 +21,8 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-from .config import MODEL_SOURCES, PipelineConfig, default_model_dir
+from .config import PipelineConfig, default_model_dir
+from .models import DEFAULT_MODELS, MODEL_CATALOG, TASK_EXPRESSION, TASK_FACE, TASK_POSE, TASKS, ModelSpec, get_model, models_for
 
 
 def _download(url: str, dest: Path) -> None:
@@ -35,14 +38,29 @@ def _download(url: str, dest: Path) -> None:
     tmp.replace(dest)
 
 
+def _models_to_download(args: argparse.Namespace) -> list[ModelSpec]:
+    if args.all:
+        return [spec for _, spec in MODEL_CATALOG.items()]
+    names = args.model or list(DEFAULT_MODELS.values())
+    return [get_model(name) for name in names]
+
+
 def cmd_download_models(args: argparse.Namespace) -> int:
     model_dir = Path(args.dir) if args.dir else default_model_dir()
-    for name, url in MODEL_SOURCES.items():
-        dest = model_dir / name
+    try:
+        specs = _models_to_download(args)
+    except KeyError as exc:
+        print(exc.args[0], file=sys.stderr)
+        return 2
+    for spec in specs:
+        dest = spec.path(model_dir)
         if dest.is_file() and not args.force:
             print(f"exists: {dest}")
             continue
-        _download(url, dest)
+        if not spec.url:
+            print(f"model '{spec.name}' has no download URL; place {spec.file} in {model_dir} yourself", file=sys.stderr)
+            continue
+        _download(spec.url, dest)
     if args.samples:
         from .samples import SAMPLE_IMAGE_SOURCES
 
@@ -57,13 +75,33 @@ def cmd_download_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_list_models(args: argparse.Namespace) -> int:
+    model_dir = Path(args.dir) if args.dir else default_model_dir()
+    print(f"model directory: {model_dir}")
+    for task in TASKS:
+        print(f"\n{task}:")
+        for spec in models_for(task):
+            default = " (default)" if DEFAULT_MODELS.get(task) == spec.name else ""
+            status = "downloaded" if spec.path(model_dir).is_file() else "not downloaded"
+            print(f"  {spec.name}{default}  [{status}]")
+            print(f"      {spec.description}  - {spec.license}")
+    print("\nSelect with --face-model / --pose-model / --expression-model, or ModelSelection in code.")
+    return 0
+
+
 def _build_config(args: argparse.Namespace) -> PipelineConfig:
     cfg = PipelineConfig()
     if args.model_dir:
         cfg.models.model_dir = Path(args.model_dir)
+    if args.face_model:
+        cfg.models.face = args.face_model
+    if args.pose_model:
+        cfg.models.pose = args.pose_model
+    if args.expression_model:
+        cfg.models.expression = args.expression_model
     cfg.sample_fps = args.sample_fps
     cfg.max_seconds = args.max_seconds
-    cfg.enable_expression = not args.no_expression
+    cfg.enable_expression = bool(args.expression)
     cfg.enable_posture = not args.no_posture
     cfg.enable_gaze = not args.no_gaze
     return cfg
@@ -77,10 +115,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     from .video import VideoWriter, open_webcam
 
     cfg = _build_config(args)
-    missing = cfg.models.missing()
+    tasks = cfg.required_tasks()
+    missing = cfg.models.missing(tasks)
     if missing:
+        names = " ".join(f"--model {cfg.models.name(t)}" for t in tasks if cfg.models.path(t) in missing)
         print("Missing model files:\n  " + "\n  ".join(str(m) for m in missing), file=sys.stderr)
-        print("Run: interview-cv download-models", file=sys.stderr)
+        print(f"Run: interview-cv download-models {names}", file=sys.stderr)
         return 2
 
     session_id = args.session_id or uuid.uuid4().hex
@@ -88,12 +128,14 @@ def cmd_run(args: argparse.Namespace) -> int:
     record = args.record
     writer: Optional[VideoWriter] = None
     stop_requested = False
-    if show or record:
+    debug = bool(args.debug_overlay)
+    if debug:
         from .visualize import draw_overlay
 
     def on_frame(frame, analysis) -> None:
         nonlocal writer, stop_requested
-        img = draw_overlay(frame.image, analysis, landmarks=not args.no_landmarks)
+        # The candidate sees the plain camera image; analysis drawings are developer-only.
+        img = draw_overlay(frame.image, analysis, landmarks=args.show_landmarks) if debug else frame.image
         if record:
             if writer is None:
                 writer = VideoWriter(record, cfg.sample_fps or 5.0, (frame.width, frame.height))
@@ -174,19 +216,29 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--session-id", help="shared interview session id (default: random)")
     r.add_argument("--report", help="write the CV report JSON here")
     r.add_argument("--log", help="write the observation log here (.json or .jsonl)")
-    r.add_argument("--record", help="debug: write the annotated live feed to this .mp4")
-    r.add_argument("--show", action="store_true", help="display annotated frames in a window")
-    r.add_argument("--no-landmarks", action="store_true", help="do not draw landmark points on the overlay")
+    r.add_argument("--record", help="write the live feed to this .mp4 (clean unless --debug-overlay)")
+    r.add_argument("--show", action="store_true", help="display the camera feed in a window (clean, no drawings)")
+    r.add_argument("--debug-overlay", action="store_true", help="developer only: draw face box and analysis text")
+    r.add_argument("--show-landmarks", action="store_true", help="developer only: with --debug-overlay, also draw landmark points/lines")
     r.add_argument("--sample-fps", type=float, default=5.0, help="analysis rate (default 5)")
     r.add_argument("--max-seconds", type=float, default=None, help="stop automatically after this many seconds")
     r.add_argument("--model-dir", help="directory with the model files (default: cv_module/models)")
-    r.add_argument("--no-expression", action="store_true")
+    for task, flag in ((TASK_FACE, "--face-model"), (TASK_POSE, "--pose-model"), (TASK_EXPRESSION, "--expression-model")):
+        names = [s.name for s in models_for(task)]
+        r.add_argument(flag, choices=names, metavar="NAME", help=f"{task} model (default {DEFAULT_MODELS[task]}); one of: {', '.join(names)}")
+    r.add_argument("--expression", action="store_true", help="enable facial expression analysis (off by default)")
     r.add_argument("--no-posture", action="store_true")
     r.add_argument("--no-gaze", action="store_true")
     r.set_defaults(func=cmd_run)
 
-    d = sub.add_parser("download-models", help="download MediaPipe and HSEmotion model files")
+    lm = sub.add_parser("list-models", help="list the models that can be selected by name")
+    lm.add_argument("--dir", help="model directory to check (default: cv_module/models)")
+    lm.set_defaults(func=cmd_list_models)
+
+    d = sub.add_parser("download-models", help="download model files (default: the default model for each task)")
     d.add_argument("--dir", help="target directory (default: cv_module/models)")
+    d.add_argument("--model", action="append", metavar="NAME", help="model name to download (repeatable; see list-models)")
+    d.add_argument("--all", action="store_true", help="download every model in the catalog")
     d.add_argument("--samples", action="store_true", help="also download the sample test image used by the tests")
     d.add_argument("--sample-dir", help="target directory for samples (default: cv_module/samples)")
     d.add_argument("--force", action="store_true")

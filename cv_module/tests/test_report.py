@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from interview_cv.config import ReportConfig
+from interview_cv.config import ALL_POSTURE_FLAGS, ReportConfig
 from interview_cv.report import build_report, episodes, format_report_text
 from interview_cv.schemas import (
     ExpressionObservation,
@@ -88,7 +88,7 @@ def test_posture_suggestions_and_strengths():
     log = _log()
     for i in range(50):
         _add(log, i * DT, label="Happiness" if i % 4 == 0 else "Neutral", posture_flags=("shoulders_tilted",) if i < 25 else ())
-    report = build_report(log, ReportConfig(recenter_gaze=False))
+    report = build_report(log, ReportConfig(recenter_gaze=False, posture_flags=ALL_POSTURE_FLAGS))
     assert report.posture.flag_rates["shoulders_tilted"] == pytest.approx(0.5)
     assert report.posture.flag_episodes["shoulders_tilted"] == 1
     assert report.scores["posture_stability"] == pytest.approx(50.0)

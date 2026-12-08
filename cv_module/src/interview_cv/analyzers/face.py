@@ -15,6 +15,7 @@ from typing import Optional
 import numpy as np
 
 from ..config import FaceConfig
+from ..models import TASK_FACE, ModelSpec, register_backend
 from ..schemas import BBox, FaceObservation, HeadPose
 from .base import FrameContext, MonotonicTimestamps
 
@@ -102,3 +103,8 @@ class FaceAnalyzer:
 
     def close(self) -> None:
         self._landmarker.close()
+
+
+@register_backend(TASK_FACE, "mediapipe-face-landmarker")
+def _create_mediapipe_face(spec: ModelSpec, model_path: Path, config: Optional[FaceConfig]) -> FaceAnalyzer:
+    return FaceAnalyzer(model_path, config)

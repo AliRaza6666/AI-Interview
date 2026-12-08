@@ -12,7 +12,7 @@ from interview_cv.analyzers.posture import (
     PostureBaseline,
     derive_posture,
 )
-from interview_cv.config import PostureConfig
+from interview_cv.config import ALL_POSTURE_FLAGS, PostureConfig
 
 W, H = 640, 480
 
@@ -49,18 +49,28 @@ def test_level_centered_posture_has_no_flags():
     assert obs.baseline_ready is False
 
 
+ALL_ON = PostureConfig(enabled_flags=ALL_POSTURE_FLAGS)
+
+
 def test_tilted_shoulders_flag():
     lm, vis = _pose(left=(0.7, 0.66), right=(0.3, 0.54))  # right side (image) lower
-    obs = derive_posture(lm, vis, W, H)
+    obs = derive_posture(lm, vis, W, H, ALL_ON)
     assert FLAG_SHOULDERS_TILTED in obs.flags
     assert obs.shoulder_tilt_deg > 8
 
 
 def test_head_off_center_flag():
     lm, vis = _pose(nose=(0.62, 0.3))
-    obs = derive_posture(lm, vis, W, H)
+    obs = derive_posture(lm, vis, W, H, ALL_ON)
     assert FLAG_HEAD_OFF_CENTER in obs.flags
     assert obs.head_offset_ratio > 0.15
+
+
+def test_tilt_and_off_center_not_flagged_by_default_but_still_measured():
+    lm, vis = _pose(nose=(0.62, 0.3), left=(0.7, 0.66), right=(0.3, 0.54))
+    obs = derive_posture(lm, vis, W, H)
+    assert obs.flags == []
+    assert obs.shoulder_tilt_deg > 8 and obs.head_offset_ratio > 0.15
 
 
 def test_baseline_relative_flags():
