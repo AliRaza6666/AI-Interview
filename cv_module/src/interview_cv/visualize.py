@@ -36,8 +36,11 @@ def draw_pose_landmarks(image: np.ndarray, landmarks: np.ndarray, color=_CYAN) -
             cv2.circle(image, pts[i], 4, color, -1, lineType=cv2.LINE_AA)
 
 
-def draw_overlay(image_bgr: np.ndarray, analysis: FrameAnalysis, landmarks: bool = True) -> np.ndarray:
-    """Return an annotated copy of the frame."""
+def draw_overlay(image_bgr: np.ndarray, analysis: FrameAnalysis, landmarks: bool = False) -> np.ndarray:
+    """Return an annotated copy of the frame. Developer debugging only: never show this to candidates.
+
+    Landmark points / pose lines are drawn only when ``landmarks=True``.
+    """
     img = image_bgr.copy()
     obs = analysis.observation
     h, w = img.shape[:2]

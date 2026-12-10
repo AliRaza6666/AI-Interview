@@ -9,10 +9,8 @@ build/
 dist/
 
 # Downloaded models and sample media (fetch with: interview-cv download-models --samples)
-cv_module/models/*
-!cv_module/models/README.md
-cv_module/samples/*
-!cv_module/samples/README.md
+cv_module/models/
+cv_module/samples/
 
 # Analysis outputs
 *.jsonl
@@ -25,5 +23,37 @@ annotated*.mp4
 Thumbs.db
 .vscode/
 .idea/
+(base) (.venv) PS C:\Users\hp\OneDrive\Documents\fyp\Ai interview> Get-Content .gitignore
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+cv_module/.venv/
+build/
+dist/
 
-CLAUDE.md
+# Downloaded models and sample media (fetch with: interview-cv download-models --samples)
+cv_module/models/
+cv_module/samples/
+
+# Analysis outputs
+*.jsonl
+report.json
+observations.json
+annotated*.mp4
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Additional Python environments
+venv/
+env/

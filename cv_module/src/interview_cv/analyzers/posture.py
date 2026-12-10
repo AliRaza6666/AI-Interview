@@ -22,7 +22,8 @@ from typing import Optional
 
 import numpy as np
 
-from ..config import PostureConfig
+from ..config import ALL_POSTURE_FLAGS, PostureConfig
+from ..models import TASK_POSE, ModelSpec, register_backend
 from ..schemas import PostureObservation
 from .base import FrameContext, MonotonicTimestamps
 
@@ -40,6 +41,7 @@ FLAG_HEAD_LOWERED = "head_lowered"
 FLAG_MOVED_CLOSER = "moved_closer"
 FLAG_MOVED_AWAY = "moved_away"
 ALL_FLAGS = (FLAG_SHOULDERS_TILTED, FLAG_HEAD_OFF_CENTER, FLAG_HEAD_LOWERED, FLAG_MOVED_CLOSER, FLAG_MOVED_AWAY)
+assert ALL_FLAGS == ALL_POSTURE_FLAGS
 
 
 @dataclass
@@ -124,6 +126,9 @@ def derive_posture(
         elif width_norm < baseline.shoulder_width_norm * (1.0 - cfg.distance_change_threshold):
             flags.append(FLAG_MOVED_AWAY)
 
+    # Measurements above are always recorded; only the enabled checks raise flags.
+    flags = [f for f in flags if f in cfg.enabled_flags]
+
     return PostureObservation(
         upper_body_visible=True,
         shoulder_tilt_deg=round(tilt, 2),
@@ -171,5 +176,16 @@ class PostureAnalyzer:
             self.baseline.update(ctx.timestamp_s, obs.head_height_ratio, obs.shoulder_width_norm)
         return obs
 
+    def finalize(self) -> None:
+        """Short sessions may end before the baseline window; use what was collected."""
+        if not self.baseline.ready:
+            self.baseline.finalize()
+
     def close(self) -> None:
         self._landmarker.close()
+
+
+@register_backend(TASK_POSE, "mediapipe-pose-landmarker")
+def _create_mediapipe_pose(spec: ModelSpec, model_path: Path, config: Optional[PostureConfig]) -> PostureAnalyzer:
+    # lite / full / heavy share this backend and differ only in the .task file.
+    return PostureAnalyzer(model_path, config)

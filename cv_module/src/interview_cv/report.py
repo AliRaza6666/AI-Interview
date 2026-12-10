@@ -15,8 +15,7 @@ from typing import Callable, Iterable, Optional
 import numpy as np
 
 from .analyzers.gaze import classify_angles
-from .analyzers.posture import ALL_FLAGS
-from .config import EXPRESSION_GROUPS, ReportConfig
+from .config import ReportConfig
 from .schemas import (
     EVENT_ANSWER_ENDED,
     EVENT_ANSWER_STARTED,
@@ -171,6 +170,7 @@ def expression_metrics(log: ObservationLog) -> ExpressionMetrics:
         group_rates={g: _rate(groups.get(g, 0), n) or 0.0 for g in ("neutral", "positive", "other")} if n else {},
         dominant_label=labels.most_common(1)[0][0] if labels else None,
         dominant_group=groups.most_common(1)[0][0] if groups else None,
+        label_groups={f.expression.label: f.expression.group for f in frames if f.expression},
     )
 
 
@@ -181,7 +181,7 @@ def posture_metrics(log: ObservationLog, cfg: ReportConfig, dt: float) -> Postur
     nv = len(visible)
     flag_counts = Counter(flag for f in visible for flag in (f.posture.flags if f.posture else []))
     flag_eps: dict[str, int] = {}
-    for flag in ALL_FLAGS:
+    for flag in cfg.posture_flags:
         eps = episodes(visible, lambda f, fl=flag: fl if (f.posture and fl in f.posture.flags) else None, dt)
         flag_eps[flag] = sum(1 for e in eps if e.duration_s >= cfg.min_episode_seconds)
     tilts = [abs(f.posture.shoulder_tilt_deg) for f in visible if f.posture and f.posture.shoulder_tilt_deg is not None]
@@ -189,7 +189,7 @@ def posture_metrics(log: ObservationLog, cfg: ReportConfig, dt: float) -> Postur
     return PostureMetrics(
         frames_evaluated=n,
         upper_body_visible_rate=_rate(nv, n),
-        flag_rates={flag: (_rate(flag_counts.get(flag, 0), nv) or 0.0) for flag in ALL_FLAGS} if nv else {},
+        flag_rates={flag: (_rate(flag_counts.get(flag, 0), nv) or 0.0) for flag in cfg.posture_flags} if nv else {},
         mean_abs_shoulder_tilt_deg=round(float(np.mean(tilts)), 2) if tilts else None,
         mean_abs_head_offset_ratio=round(float(np.mean(offsets)), 3) if offsets else None,
         flag_episodes=flag_eps if nv else {},
@@ -287,7 +287,7 @@ def build_suggestions(
                     "unreliable on webcam footage, so treat it as a prompt to watch the recording yourself rather "
                     "than as a verdict.",
                     f"'other' categories in {_pct(other)} of frames (breakdown: "
-                    + ", ".join(f"{k} {_pct(v)}" for k, v in expr.label_rates.items() if EXPRESSION_GROUPS.get(k) == "other")
+                    + ", ".join(f"{k} {_pct(v)}" for k, v in expr.label_rates.items() if expr.label_groups.get(k) == "other")
                     + ")",
                 )
             )
@@ -410,7 +410,7 @@ def question_summaries(log: ObservationLog, cfg: ReportConfig) -> list[QuestionS
                 face_presence_rate=_rate(len(present), len(with_face)),
                 camera_focus_rate=_rate(sum(1 for s in gz if s == "camera"), len(gz)),
                 dominant_expression_group=groups.most_common(1)[0][0] if groups else None,
-                posture_flag_rates={flag: (_rate(flag_counts.get(flag, 0), len(visible)) or 0.0) for flag in ALL_FLAGS} if visible else {},
+                posture_flag_rates={flag: (_rate(flag_counts.get(flag, 0), len(visible)) or 0.0) for flag in cfg.posture_flags} if visible else {},
             )
         )
     return out

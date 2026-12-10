@@ -1,11 +1,64 @@
-"""Shared per-frame context passed to every analyzer."""
+"""Shared per-frame context and the interfaces every model backend implements.
+
+The pipeline only talks to these protocols, never to a concrete model class, so any
+backend registered in ``models.py`` can be swapped in by name. To add a new model
+family, write a class with the methods below and register a factory for it with
+``@register_backend(task, "backend-name")`` (see ``face.py`` for an example).
+"""
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, Protocol, runtime_checkable
 
 import cv2
 import numpy as np
+
+if TYPE_CHECKING:  # avoid import cycles at runtime
+    from ..schemas import BBox, ExpressionObservation, PostureObservation
+    from .face import FaceResult
+
+
+@runtime_checkable
+class FaceBackend(Protocol):
+    """Face presence, bounding box and head pose for one frame.
+
+    ``FaceResult.landmarks`` must use the layout the model spec declares in
+    ``options["landmarks"]``; gaze only runs on ``mediapipe-face-478`` (iris points).
+    A backend without such landmarks returns ``landmarks=None`` and gaze is skipped.
+    """
+
+    def process(self, ctx: "FrameContext") -> "FaceResult": ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class ExpressionBackend(Protocol):
+    """Expression for the face in ``bbox`` (normalized). ``group`` must be neutral / positive / other."""
+
+    def classify(self, rgb: np.ndarray, bbox: "BBox") -> Optional["ExpressionObservation"]: ...
+
+    def close(self) -> None: ...
+
+
+@runtime_checkable
+class PostureBackend(Protocol):
+    """Upper-body posture for one frame.
+
+    ``last_landmarks`` holds the most recent landmarks for the debug overlay (or None).
+    Backends outputting MediaPipe's 33-point layout can reuse ``posture.derive_posture``
+    and ``posture.PostureBaseline`` instead of re-implementing the geometry.
+    """
+
+    last_landmarks: Optional[np.ndarray]
+
+    def process(self, ctx: "FrameContext") -> "PostureObservation": ...
+
+    def finalize(self) -> None:
+        """Called once at session end (e.g. to finalize a baseline for short sessions)."""
+        ...
+
+    def close(self) -> None: ...
 
 
 class FrameContext:

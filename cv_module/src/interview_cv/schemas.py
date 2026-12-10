@@ -315,6 +315,8 @@ class ExpressionMetrics:
     group_rates: dict[str, float] = field(default_factory=dict)
     dominant_label: Optional[str] = None
     dominant_group: Optional[str] = None
+    # Broad group of each observed label, as the model reported it (models differ in labels).
+    label_groups: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass

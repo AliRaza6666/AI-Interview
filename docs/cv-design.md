@@ -2,7 +2,8 @@
 
 First written 2026-11-04 for the AI Career Preparation Platform team; revised the same
 day for the **webcam-only** architecture and the planned audio-team integration.
-Sections 1–3 are the assessment and the proposed cross-module contract; section 4
+Sections 1–2 are the assessment and architecture (the contract is in
+[cv-audio-contract.md](cv-audio-contract.md)); section 4
 records what was built and where it deviates from the original feature list, so each
 deviation can be accepted or reverted.
 
@@ -50,73 +51,9 @@ Where it runs: in-process in the Python host application (or in a worker it spaw
 No web framework is imported, so wrapping it in an HTTP/websocket service later is a
 packaging decision, not a code change.
 
-## 3. Proposed cross-module contract (for both teams to review)
+## 3. Cross-module contract
 
-### 3.1 Shared identifiers and time base
-
-* `session_id` (string): generated once per interview by the host application and
-  passed to every module. The CV module rejects events carrying a different id.
-* Time base: **UTC epoch seconds as a float** (`time.time()`) on every event. Each
-  module keeps its own clock, so one shared wall-clock base lets audio and CV
-  observations be aligned offline without shared process state. The CV log stores
-  `started_at_epoch` plus session-relative `timestamp_s` per observation.
-* `question_id` (string): assigned by whoever generates questions; opaque to CV.
-
-### 3.2 Lifecycle events
-
-```json
-{ "type": "question_started", "session_id": "a3f9…", "timestamp": 1762250000.125,
-  "question_id": "q1", "payload": {} }
-```
-
-| type | question_id | CV effect |
-|---|---|---|
-| `interview_started` | – | phase → `idle` |
-| `question_started` | required | phase → `question` (question is being presented) |
-| `answer_started` | required | phase → `answer` |
-| `answer_ended` | required | phase → `idle` |
-| `interview_ended` | – | phase → `idle`, camera released, log finalized |
-
-`payload` is optional free-form data (e.g. question text) that CV ignores.
-Implemented as `InterviewEvent` in `schemas.py`; the session accepts dataclasses or
-plain dicts. If no events are ever sent, the session still works and the report is
-session-wide only.
-
-**How events are applied today.** The CV session tags each frame with the phase and
-question id that are current *at the moment the frame is captured* (snapshotted before
-analysis). The event's own `timestamp` is stored in the log and used for the per-question
-answer window, but it is **not** used to re-label frames retroactively.
-
-**Decision needed from the audio team (not implemented yet).** If `answer_ended` (or
-`answer_started`) is detected asynchronously, e.g. by voice-activity detection that only
-fires after a silence timeout, the event will arrive later than the moment it describes
-and the frames in that gap will be tagged with the wrong segment. Two options:
-
-1. The audio team sends events promptly and sets `timestamp` to the *occurrence* time
-   (not the send time); CV keeps tagging at arrival. Simplest; good enough if the delay
-   is well under one second.
-2. CV adds a re-tagging pass at report time that re-labels frames from the event
-   timestamps (`started_at_epoch` makes this a pure offline calculation). Robust to any
-   delivery latency; requires the occurrence-time semantics above.
-
-Either way, the contract must state that `timestamp` is when the thing happened.
-
-### 3.3 Observation and report schema changes
-
-* `FrameObservation` gained `question_id` (optional) and `phase`
-  (`idle` | `question` | `answer`). Old logs without these fields still load.
-* `SessionMeta` gained `session_id` and `started_at_epoch`.
-* `ObservationLog` gained `events`, so a report can be rebuilt offline from the log.
-* `CVReport` gained `questions`: one `QuestionSummary` per question over its answer
-  frames (duration, frames, face presence, camera focus, dominant expression group,
-  posture flag rates). Session-wide metrics and scores are unchanged.
-
-### 3.4 Optional extensions (not implemented)
-
-* `question_ended` event if "question being read aloud" and "waiting for the user"
-  need to be distinguished.
-* CV → host status events (e.g. `face_lost`) for live UI prompts.
-* An HTTP/websocket wrapper once the host application exists.
+Moved to [cv-audio-contract.md](cv-audio-contract.md).
 
 ## 4. Implementation notes and deviations
 
@@ -154,7 +91,35 @@ it goes too.
   is still evaluated and reports `upper_body_visible=False`.
 * `posture_stability` score = `1 − max(flag rate)` (flags overlap).
 
-### 4.3 Risks
+### 4.3 Swappable models (added 2026-12-08, on request)
+
+* Models are selected by catalog name (`ModelSelection` / `--face-model`, `--pose-model`,
+  `--expression-model`); `models.py` holds the catalog and backend registry.
+* The pipeline depends only on the protocols in `analyzers/base.py`.
+* `ModelPaths` was replaced by `ModelSelection`; `ExpressionConfig.labels` / `input_size`
+  moved into each model's spec. `HSEMOTION_LABELS` / `EXPRESSION_GROUPS` moved to `models.py`.
+* Log `meta.models` keys are now task names (`face`, `pose`, `expression`) with catalog names.
+* Report: `ExpressionMetrics.label_groups` (additive) so the report does not assume
+  HSEmotion's label set.
+* Gaze runs only when the face model declares MediaPipe's 478-point layout (iris).
+* Catalog extras (pose full/heavy, HSEmotion b0-afew, b2-8, b2-7): download URLs
+  verified, **not yet run end-to-end**.
+* `registry.py` has no CV dependencies, so the future speech/voice module can reuse it.
+
+* Facial expression is **off by default** for the first release (decided 2026-12-08):
+  `PipelineConfig.enable_expression=False`; CLI `--expression` turns it on (replaces
+  `--no-expression`). The code and model stay; reports simply have no expression data.
+
+* Posture checks limited for the first release (decided 2026-12-08): only `head_lowered`,
+  `moved_closer` and `moved_away` raise flags (`DEFAULT_POSTURE_FLAGS` in `config.py`).
+  Shoulder tilt and head offset are still measured but not flagged or reported; add them
+  back via `PostureConfig.enabled_flags` and `ReportConfig.posture_flags`.
+
+* Heuristic scores are **kept** in the first-release report (decided 2026-12-08):
+  face presence, camera focus, posture stability (0–100, from frame percentages) and
+  their plain average as `overall`.
+
+### 4.4 Risks
 
 * Model downloads (~25 MB) are fetched by `interview-cv download-models`; pin or
   vendor them before production.

@@ -3,6 +3,9 @@
 All thresholds live here so they can be tuned on real recordings without touching
 analyzer code. Defaults were chosen from a small number of still images and are
 expected to need adjustment once real webcam sessions are available.
+
+Models are chosen **by name** in :class:`ModelSelection`; the names, files and
+per-model details live in ``models.py`` (``interview-cv list-models`` prints them).
 """
 
 from __future__ import annotations
@@ -10,51 +13,12 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Iterable
+
+from .models import DEFAULT_MODELS, TASK_EXPRESSION, TASK_FACE, TASK_POSE, TASKS, ModelSpec, get_model
 
 # <repo>/cv_module/models is the default model directory (gitignored).
 _DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[2] / "models"
-
-MODEL_SOURCES: dict[str, str] = {
-    # MediaPipe Face Landmarker (478 landmarks incl. iris, blendshapes, transformation matrix).
-    "face_landmarker.task": (
-        "https://storage.googleapis.com/mediapipe-models/face_landmarker/"
-        "face_landmarker/float16/1/face_landmarker.task"
-    ),
-    # MediaPipe Pose Landmarker, lite variant (33 body landmarks).
-    "pose_landmarker_lite.task": (
-        "https://storage.googleapis.com/mediapipe-models/pose_landmarker/"
-        "pose_landmarker_lite/float16/1/pose_landmarker_lite.task"
-    ),
-    # HSEmotion EfficientNet-B0, 8 AffectNet classes, ONNX export (Apache-2.0 code; AffectNet weights).
-    "enet_b0_8_best_vgaf.onnx": (
-        "https://github.com/HSE-asavchenko/face-emotion-recognition/raw/main/"
-        "models/affectnet_emotions/onnx/enet_b0_8_best_vgaf.onnx"
-    ),
-}
-
-HSEMOTION_LABELS: tuple[str, ...] = (
-    "Anger",
-    "Contempt",
-    "Disgust",
-    "Fear",
-    "Happiness",
-    "Neutral",
-    "Sadness",
-    "Surprise",
-)
-
-# Broad, cautious grouping used for suggestions. Fine-grained negative classes are
-# unreliable on webcam footage, so they are only ever reported as "other".
-EXPRESSION_GROUPS: dict[str, str] = {
-    "Neutral": "neutral",
-    "Happiness": "positive",
-    "Surprise": "other",
-    "Anger": "other",
-    "Contempt": "other",
-    "Disgust": "other",
-    "Fear": "other",
-    "Sadness": "other",
-}
 
 
 def default_model_dir() -> Path:
@@ -64,29 +28,30 @@ def default_model_dir() -> Path:
 
 
 @dataclass
-class ModelPaths:
+class ModelSelection:
+    """Which model runs each task, by catalog name. Change a name here to swap a model.
+
+    Example: ``ModelSelection(pose="mediapipe-pose-full", expression="hsemotion-enet-b2-8")``.
+    """
+
     model_dir: Path = field(default_factory=default_model_dir)
-    face_landmarker: str = "face_landmarker.task"
-    pose_landmarker: str = "pose_landmarker_lite.task"
-    expression_onnx: str = "enet_b0_8_best_vgaf.onnx"
+    face: str = DEFAULT_MODELS[TASK_FACE]
+    pose: str = DEFAULT_MODELS[TASK_POSE]
+    expression: str = DEFAULT_MODELS[TASK_EXPRESSION]
 
-    def path(self, name: str) -> Path:
-        return Path(self.model_dir) / name
+    def name(self, task: str) -> str:
+        if task not in TASKS:
+            raise ValueError(f"unknown task '{task}' (expected one of {TASKS})")
+        return str(getattr(self, task))
 
-    @property
-    def face_landmarker_path(self) -> Path:
-        return self.path(self.face_landmarker)
+    def spec(self, task: str) -> ModelSpec:
+        return get_model(self.name(task), task)
 
-    @property
-    def pose_landmarker_path(self) -> Path:
-        return self.path(self.pose_landmarker)
+    def path(self, task: str) -> Path:
+        return self.spec(task).path(self.model_dir)
 
-    @property
-    def expression_onnx_path(self) -> Path:
-        return self.path(self.expression_onnx)
-
-    def missing(self) -> list[Path]:
-        return [p for p in (self.face_landmarker_path, self.pose_landmarker_path, self.expression_onnx_path) if not p.is_file()]
+    def missing(self, tasks: Iterable[str] = TASKS) -> list[Path]:
+        return [p for p in (self.path(t) for t in tasks) if not p.is_file()]
 
 
 @dataclass
@@ -124,15 +89,22 @@ class ExpressionConfig:
     # Relative margin added around the landmark bounding box before cropping, and upward
     # extension (fraction of box height) so the crop includes the forehead like HSEmotion's
     # training crops. Chosen from two still images; validate on real recordings.
+    # Labels, input size and normalisation belong to the model and come from its ModelSpec.
     crop_margin: float = 0.3
     forehead_extension: float = 0.25
-    input_size: int = 224
-    labels: tuple[str, ...] = HSEMOTION_LABELS
     providers: tuple[str, ...] = ("CPUExecutionProvider",)
+
+
+# Posture checks used for the first release. "shoulders_tilted" and "head_off_center" are
+# still measured but not flagged (they misfire easily on webcams); add them back here to re-enable.
+ALL_POSTURE_FLAGS: tuple[str, ...] = ("shoulders_tilted", "head_off_center", "head_lowered", "moved_closer", "moved_away")
+DEFAULT_POSTURE_FLAGS: tuple[str, ...] = ("head_lowered", "moved_closer", "moved_away")
 
 
 @dataclass
 class PostureConfig:
+    # Which flags derive_posture may raise (subset of ALL_POSTURE_FLAGS).
+    enabled_flags: tuple[str, ...] = DEFAULT_POSTURE_FLAGS
     visibility_threshold: float = 0.5
     shoulder_tilt_threshold_deg: float = 8.0
     # Head offset from shoulder midpoint, as a fraction of shoulder width.
@@ -152,6 +124,8 @@ class PostureConfig:
 class ReportConfig:
     # Minimum duration (s) for a contiguous run of a state to count as an "episode".
     min_episode_seconds: float = 2.0
+    # Posture flags reported (keep in step with PostureConfig.enabled_flags).
+    posture_flags: tuple[str, ...] = DEFAULT_POSTURE_FLAGS
     # Re-classify gaze relative to the session's median head direction, to cancel a
     # constant bias from camera placement (laptop camera below eye level, etc.).
     # The correction is capped so a session spent mostly looking away is not "normalised".
@@ -172,14 +146,27 @@ class ReportConfig:
 class PipelineConfig:
     sample_fps: float = 5.0
     enable_face: bool = True
-    enable_expression: bool = True
+    # Off for the first release: expression classification is the least reliable signal on
+    # webcam footage. Enable with --expression (CLI) or enable_expression=True.
+    enable_expression: bool = False
     enable_gaze: bool = True
     enable_posture: bool = True
     # Stop after this many seconds of source time (None = whole video / until webcam stop).
     max_seconds: float | None = None
-    models: ModelPaths = field(default_factory=ModelPaths)
+    models: ModelSelection = field(default_factory=ModelSelection)
     face: FaceConfig = field(default_factory=FaceConfig)
     gaze: GazeConfig = field(default_factory=GazeConfig)
     expression: ExpressionConfig = field(default_factory=ExpressionConfig)
     posture: PostureConfig = field(default_factory=PostureConfig)
     report: ReportConfig = field(default_factory=ReportConfig)
+
+    def required_tasks(self) -> list[str]:
+        """Model tasks needed by the enabled analyzers (gaze and expression need the face model)."""
+        tasks: list[str] = []
+        if self.enable_face or self.enable_gaze or self.enable_expression:
+            tasks.append(TASK_FACE)
+        if self.enable_posture:
+            tasks.append(TASK_POSE)
+        if self.enable_expression:
+            tasks.append(TASK_EXPRESSION)
+        return tasks

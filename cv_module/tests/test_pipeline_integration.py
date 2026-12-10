@@ -20,7 +20,7 @@ FPS = 10.0
 @pytest.fixture(scope="module")
 def sample_log(model_paths, sample_frames) -> ObservationLog:
     """Replays the 8 s clip at 5 fps with q1 answered during 0-3 s and q2 during 5-8 s."""
-    cfg = PipelineConfig(sample_fps=5.0, models=model_paths)
+    cfg = PipelineConfig(sample_fps=5.0, models=model_paths, enable_expression=True)  # exercise every analyzer
     t0 = 1_700_000_000.0
     with CVSession("itest", cfg, camera=None, clock=lambda: t0) as s:
         s.handle_event(InterviewEvent("interview_started", "itest", t0))
@@ -65,7 +65,7 @@ def test_report_session_and_per_question(sample_log: ObservationLog):
     assert report.face.absence_episodes == 1
     assert report.gaze.camera_rate is not None and report.gaze.camera_rate >= 0.9
     assert report.posture.upper_body_visible_rate == pytest.approx(report.face.presence_rate, abs=0.1)
-    assert report.posture.flag_rates["shoulders_tilted"] == 0.0
+    assert set(report.posture.flag_rates) == {"head_lowered", "moved_closer", "moved_away"}  # first-release checks
     assert report.expression.frames_evaluated > 0
     assert report.scores["overall"] is not None
     qs = {q.question_id: q for q in report.questions}

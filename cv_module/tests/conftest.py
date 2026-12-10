@@ -13,15 +13,16 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from interview_cv.config import ModelPaths
+from interview_cv.config import ModelSelection
 
 CV_MODULE_DIR = Path(__file__).resolve().parents[1]
 SAMPLE_DIR = Path(os.environ.get("INTERVIEW_CV_SAMPLE_DIR", CV_MODULE_DIR / "samples"))
 
 
 @pytest.fixture(scope="session")
-def model_paths() -> ModelPaths:
-    mp = ModelPaths()
+def model_paths() -> ModelSelection:
+    """The default model selection; skips the test unless its files are downloaded."""
+    mp = ModelSelection()
     missing = mp.missing()
     if missing:
         pytest.skip("model files missing (run `interview-cv download-models`): " + ", ".join(m.name for m in missing))

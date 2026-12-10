@@ -2,7 +2,6 @@
 name = "interview-cv"
 version = "0.1.0"
 description = "Computer-vision analysis module for the AI mock interview platform (face, expression, gaze, posture)."
-readme = "README.md"
 requires-python = ">=3.10,<3.13"
 license = { text = "MIT" }
 dependencies = [
